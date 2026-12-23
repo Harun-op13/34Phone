@@ -61,7 +61,10 @@
                         <a class="nav-link" onclick="app.router('content')">المقالات</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" onclick="app.router('products')">الهواتف</a>
+                        <a class="nav-link" data-view="products" onclick="app.router('products', { category: 'phones' })">الهواتف</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-view="accessories" onclick="app.router('accessories')">الإكسسوارات</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" onclick="app.router('media')">الوسائط</a>
@@ -144,101 +147,260 @@
         </div>
     </div>
 
-    <!-- Product Editor Modal -->
+    <!-- Product Editor Modal (Phones & Accessories) -->
     <div id="product-modal" class="modal-overlay">
-        <div class="modal fade-in" style="max-width: 700px;">
-            <h2 id="prod-modal-title" style="margin-bottom: 1.5rem;">إضافة هاتف جديد</h2>
+        <div class="modal fade-in" style="max-width: 780px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                <h2 id="prod-modal-title">إضافة منتج جديد</h2>
+                <button type="button" class="actions-btn" onclick="app.handlers.closeProdModal()" title="إغلاق">✕</button>
+            </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <div class="input-group">
-                    <label>اسم الهاتف</label>
-                    <input type="text" id="prod-name" placeholder="مثلاً: iPhone 16 Pro Max">
+            <!-- Category Switch -->
+            <input type="hidden" id="prod-category" value="phones">
+            <div class="category-switch" role="tablist" aria-label="فئة المنتج">
+                <button type="button" class="category-tab active" data-cat="phones"
+                    onclick="app.handlers.setProductCategory('phones')">📱 هاتف (Phones)</button>
+                <button type="button" class="category-tab" data-cat="accessories"
+                    onclick="app.handlers.setProductCategory('accessories')">🎧 إكسسوار (Accessories)</button>
+            </div>
+
+            <div id="prod-form-error" class="inline-error"></div>
+
+            <!-- Basic Info -->
+            <div class="form-section">
+                <div class="form-section-title">المعلومات الأساسية</div>
+                <div class="form-grid-2">
+                    <div class="input-group">
+                        <label id="prod-name-label">اسم المنتج *</label>
+                        <input type="text" id="prod-name" placeholder="مثلاً: iPhone 16 Pro Max أو Anker 20W Charger">
+                    </div>
+                    <div class="input-group">
+                        <label>العلامة التجارية</label>
+                        <input type="text" id="prod-brand" list="prod-brand-list" placeholder="Apple, Samsung, Anker...">
+                        <datalist id="prod-brand-list">
+                            <option value="Apple"></option>
+                            <option value="Samsung"></option>
+                            <option value="Pixel"></option>
+                            <option value="Xiaomi"></option>
+                            <option value="Anker"></option>
+                            <option value="Baseus"></option>
+                            <option value="Ugreen"></option>
+                            <option value="Spigen"></option>
+                            <option value="JBL"></option>
+                            <option value="Sony"></option>
+                            <option value="Other"></option>
+                        </datalist>
+                    </div>
                 </div>
-                <div class="input-group">
-                    <label>العلامة التجارية</label>
-                    <select id="prod-brand"
-                        style="width: 100%; padding: 0.75rem; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: white; border-radius: 0.75rem; outline: none;">
-                        <option value="Apple">Apple</option>
-                        <option value="Samsung">Samsung</option>
-                        <option value="Pixel">Pixel</option>
-                        <option value="Other">Other</option>
-                    </select>
+
+                <div class="input-group" style="margin-bottom: 0;">
+                    <label>الوصف (اختياري للهواتف، مُوصى به للإكسسوارات)</label>
+                    <textarea id="prod-description"
+                        placeholder="أضف وصفاً مختصراً للمواصفات، المواد، القدرة (W)، الضمان..."></textarea>
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <div class="input-group">
-                    <label>السعر (دج)</label>
-                    <input type="text" id="prod-price" placeholder="235,000">
+            <!-- Pricing -->
+            <div class="form-section">
+                <div class="form-section-title">السعر والعملة والخصم</div>
+                <div class="form-grid-3">
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>الثمن الحالي *</label>
+                        <input type="text" id="prod-price" inputmode="decimal" placeholder="مثلاً: 4,500 أو 235,000">
+                    </div>
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>العملة / الوحدة</label>
+                        <select id="prod-currency">
+                            <option value="DZD">DZD (دج - دينار جزائري)</option>
+                            <option value="EUR">EUR (€)</option>
+                            <option value="USD">USD ($)</option>
+                        </select>
+                    </div>
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>السعر القديم / قبل الخصم (اختياري)</label>
+                        <input type="text" id="prod-compare-price" inputmode="decimal" placeholder="مثلاً: 5,500">
+                    </div>
                 </div>
-                <div class="input-group">
-                    <label>سعة التخزين</label>
-                    <input type="text" id="prod-storage" placeholder="256GB">
-                </div>
-                <div class="input-group">
-                    <label>الرام (RAM)</label>
-                    <input type="text" id="prod-ram" placeholder="8GB">
+                <span class="field-hint">يُحفظ السعر رقمياً ونصياً لتسهيل الترتيب والتصفية. إذا أُدخل سعر قديم يجب أن يكون أكبر من الثمن الحالي.</span>
+            </div>
+
+            <!-- Phone Specific Fields -->
+            <div id="phone-fields" class="form-section">
+                <div class="form-section-title">مواصفات الهاتف</div>
+                <div class="form-grid-3">
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>سعة التخزين</label>
+                        <input type="text" id="prod-storage" placeholder="256GB">
+                    </div>
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>الرام (RAM)</label>
+                        <input type="text" id="prod-ram" placeholder="8GB">
+                    </div>
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>البطارية (%)</label>
+                        <input type="number" id="prod-battery" min="0" max="100" placeholder="100">
+                    </div>
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
-                <div class="input-group">
-                    <label>اللون</label>
-                    <input type="text" id="prod-color" placeholder="Black">
+            <!-- Accessory Specific Fields -->
+            <div id="accessory-fields" class="form-section" style="display: none;">
+                <div class="form-section-title">إعدادات الإكسسوار</div>
+                <div class="form-grid-2">
+                    <div class="input-group">
+                        <label>الفئة الفرعية *</label>
+                        <select id="prod-subcategory">
+                            <option value="chargers">شواحن (Chargers)</option>
+                            <option value="earphones">سماعات (Earphones & Audio)</option>
+                            <option value="cases">محافظ وأغطية (Cases & Covers)</option>
+                            <option value="screen-protectors">واقيات شاشة (Screen Protectors)</option>
+                            <option value="cables">كوابل (Cables)</option>
+                            <option value="powerbanks">باوربانك (Power Banks)</option>
+                            <option value="adapters">محولات وموصلات (Adapters)</option>
+                            <option value="mounts">حوامل وملحقات سيارة (Mounts)</option>
+                            <option value="smartwatch">إكسسوارات الساعات (Smartwatch)</option>
+                            <option value="other">أخرى (Other)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>التوافق (الأجهزة أو الطرازات المدعومة)</label>
+                        <input type="text" id="prod-compatibility"
+                            placeholder="مثلاً: iPhone 15 Pro, iPhone 16, USB-C">
+                        <span class="field-hint">افصل بين الطرازات بفاصلة (,)</span>
+                    </div>
                 </div>
-                <div class="input-group">
-                    <label>البطارية (%)</label>
-                    <input type="number" id="prod-battery" placeholder="100">
-                </div>
-                <div class="input-group">
-                    <label>الكمية (الندرة)</label>
-                    <input type="number" id="prod-stock" placeholder="1" value="1">
+                <div class="chip-group" id="compat-preset-chips">
+                    <button type="button" class="chip-toggle" data-compat="Universal"
+                        onclick="app.handlers.toggleCompatChip('Universal')">Universal</button>
+                    <button type="button" class="chip-toggle" data-compat="iPhone 16 Series"
+                        onclick="app.handlers.toggleCompatChip('iPhone 16 Series')">iPhone 16 Series</button>
+                    <button type="button" class="chip-toggle" data-compat="iPhone 15 Series"
+                        onclick="app.handlers.toggleCompatChip('iPhone 15 Series')">iPhone 15 Series</button>
+                    <button type="button" class="chip-toggle" data-compat="iPhone 14 Series"
+                        onclick="app.handlers.toggleCompatChip('iPhone 14 Series')">iPhone 14 Series</button>
+                    <button type="button" class="chip-toggle" data-compat="Samsung S24 Series"
+                        onclick="app.handlers.toggleCompatChip('Samsung S24 Series')">Samsung S24 Series</button>
+                    <button type="button" class="chip-toggle" data-compat="USB-C"
+                        onclick="app.handlers.toggleCompatChip('USB-C')">USB-C</button>
+                    <button type="button" class="chip-toggle" data-compat="Lightning"
+                        onclick="app.handlers.toggleCompatChip('Lightning')">Lightning</button>
+                    <button type="button" class="chip-toggle" data-compat="MagSafe"
+                        onclick="app.handlers.toggleCompatChip('MagSafe')">MagSafe</button>
                 </div>
             </div>
 
-            <div class="input-group">
-                <label>الحالة</label>
-                <div style="display: flex; gap: 1rem; align-items: center;">
-                    <select id="prod-condition"
-                        style="flex: 1; padding: 0.75rem; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: white; border-radius: 0.75rem; outline: none;">
-                        <option value="New">جديد (New)</option>
-                        <option value="Used">مستعمل (Used)</option>
-                    </select>
-                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin-bottom: 0;">
-                        <input type="checkbox" id="prod-sold"
-                            style="width: 20px; height: 20px; accent-color: var(--danger);">
-                        <span style="font-weight: bold; color: var(--danger);">تم البيع (Sold)</span>
+            <!-- Stock, Condition & Badges -->
+            <div class="form-section">
+                <div class="form-section-title">التوفر والمخزون والحالة والشارات</div>
+                <div class="form-grid-3">
+                    <div class="input-group">
+                        <label>اللون</label>
+                        <input type="text" id="prod-color" placeholder="Black">
+                    </div>
+                    <div class="input-group">
+                        <label>الحالة</label>
+                        <select id="prod-condition">
+                            <option value="New">جديد (New)</option>
+                            <option value="Used">مستعمل (Used)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>الكمية / المخزون (stock / quantity)</label>
+                        <input type="number" id="prod-stock" min="0" placeholder="1" value="1"
+                            oninput="app.handlers.syncStockCheckboxes()">
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem;">
+                        <input type="checkbox" id="prod-instock" checked onchange="app.handlers.onInStockToggle()"
+                            style="width: 18px; height: 18px; accent-color: var(--accent);">
+                        <span style="font-weight: 600; color: var(--accent);">متوفر في المخزون (inStock)</span>
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem;">
+                        <input type="checkbox" id="prod-sold" onchange="app.handlers.onSoldToggle()"
+                            style="width: 18px; height: 18px; accent-color: var(--danger);">
+                        <span style="font-weight: 600; color: var(--danger);">تم البيع (Sold)</span>
                     </label>
                 </div>
+
+                <div class="input-group" style="margin-bottom: 0;">
+                    <label>الوسوم / الشارات (Badges)</label>
+                    <div class="chip-group" id="badge-preset-chips">
+                        <button type="button" class="chip-toggle" data-badge="Original"
+                            onclick="app.handlers.toggleBadgeChip('Original')">Original</button>
+                        <button type="button" class="chip-toggle" data-badge="New"
+                            onclick="app.handlers.toggleBadgeChip('New')">New</button>
+                        <button type="button" class="chip-toggle" data-badge="Fast Charge"
+                            onclick="app.handlers.toggleBadgeChip('Fast Charge')">Fast Charge</button>
+                        <button type="button" class="chip-toggle" data-badge="MagSafe"
+                            onclick="app.handlers.toggleBadgeChip('MagSafe')">MagSafe</button>
+                        <button type="button" class="chip-toggle" data-badge="Best Seller"
+                            onclick="app.handlers.toggleBadgeChip('Best Seller')">Best Seller</button>
+                        <button type="button" class="chip-toggle" data-badge="Warranty"
+                            onclick="app.handlers.toggleBadgeChip('Warranty')">Warranty</button>
+                        <button type="button" class="chip-toggle" data-badge="Hot Deal"
+                            onclick="app.handlers.toggleBadgeChip('Hot Deal')">Hot Deal</button>
+                    </div>
+                    <input type="text" id="prod-badges" placeholder="Original, New, Fast Charge"
+                        oninput="app.handlers.refreshBadgeChips()">
+                    <span class="field-hint">اختر من الأزرار أو اكتب شارات مخصصة مفصولة بفاصلة (,)</span>
+                </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+            <!-- Images & Media -->
+            <div class="form-section">
+                <div class="form-section-title">الصور والوسائط</div>
                 <div class="input-group">
-                    <label>صور المعرض (الرئيسية)</label>
-                    <div class="media-upload-box" onclick="document.getElementById('prod-file-input').click()">
-                        <span>انقر لرفع صور المعرض</span>
-                        <input type="file" id="prod-file-input" multiple style="display: none;"
-                            onchange="app.handlers.handleProdFiles(event)">
+                    <label>إضافة صورة عبر مسار من <code>assets/</code> أو رابط URL</label>
+                    <div class="url-adder">
+                        <input type="text" id="prod-image-url" list="assets-file-list"
+                            placeholder="./assets/iphone.png أو https://example.com/image.jpg">
+                        <button type="button" class="btn-secondary" onclick="app.handlers.addImageByUrl()">+ إضافة</button>
                     </div>
-                    <div id="prod-media-previews" class="preview-grid"></div>
+                    <datalist id="assets-file-list">
+                        <option value="./assets/iphone.png"></option>
+                        <option value="./assets/samsung.png"></option>
+                        <option value="./assets/iphone16promax.jpg"></option>
+                        <option value="./assets/iphone16_pink.jpg"></option>
+                        <option value="./assets/iphone15pro_white.jpg"></option>
+                        <option value="./assets/iphone12mini.jpg"></option>
+                        <option value="./assets/iphone11_green.jpg"></option>
+                        <option value="./assets/logo-v2.jpg"></option>
+                    </datalist>
+                    <span class="field-hint">يقبل مسارات محلية من <code>./assets/...</code> أو روابط <code>https://...</code></span>
                 </div>
 
-                <div class="input-group">
-                    <label>صور قائمة الطلب (للزبون)</label>
-                    <div class="media-upload-box" style="border-color: var(--accent);"
-                        onclick="document.getElementById('order-file-input').click()">
-                        <span>صور وفيديوهات لطلب الزبون</span>
-                        <input type="file" id="order-file-input" multiple accept="image/*,video/*"
-                            style="display: none;" onchange="app.handlers.handleOrderFiles(event)">
+                <div class="form-grid-2">
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>صور المعرض (الرئيسية)</label>
+                        <div class="media-upload-box" style="padding: 1.25rem;"
+                            onclick="document.getElementById('prod-file-input').click()">
+                            <span>انقر لرفع صور المعرض</span>
+                            <input type="file" id="prod-file-input" multiple accept="image/*" style="display: none;"
+                                onchange="app.handlers.handleProdFiles(event)">
+                        </div>
+                        <div id="prod-media-previews" class="preview-grid"></div>
                     </div>
-                    <div id="order-media-previews" class="preview-grid"></div>
+
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>صور قائمة الطلب (للزبون)</label>
+                        <div class="media-upload-box" style="border-color: var(--accent); padding: 1.25rem;"
+                            onclick="document.getElementById('order-file-input').click()">
+                            <span>صور وفيديوهات لطلب الزبون</span>
+                            <input type="file" id="order-file-input" multiple accept="image/*,video/*"
+                                style="display: none;" onchange="app.handlers.handleOrderFiles(event)">
+                        </div>
+                        <div id="order-media-previews" class="preview-grid"></div>
+                    </div>
                 </div>
             </div>
 
-            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
-                <button class="btn-primary" style="background: var(--bg-card); border: 1px solid var(--border);"
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1.5rem;">
+                <button type="button" class="btn-primary" style="width: auto; padding: 0.75rem 1.75rem; background: var(--bg-card); border: 1px solid var(--border);"
                     onclick="app.handlers.closeProdModal()">إلغاء</button>
-                <button class="btn-primary" onclick="app.handlers.saveProduct()">حفظ المنتج</button>
+                <button type="button" class="btn-primary" style="width: auto; padding: 0.75rem 2rem;"
+                    id="save-prod-btn" onclick="app.handlers.saveProduct()">حفظ المنتج</button>
             </div>
         </div>
     </div>

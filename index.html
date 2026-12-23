@@ -625,6 +625,8 @@
                 <a href="#products" class="text-slate-300 hover:text-white transition-colors text-sm font-medium"
                     data-i18n="nav_products">Latest
                     Arrivals</a>
+                <a href="#accessories" class="text-slate-300 hover:text-white transition-colors text-sm font-medium"
+                    data-i18n="nav_accessories">Accessories</a>
                 <a href="#contact" class="text-slate-300 hover:text-white transition-colors text-sm font-medium"
                     data-i18n="nav_contact">Contact</a>
 
@@ -675,6 +677,9 @@
                 <a href="#services" class="text-lg font-medium text-slate-300" data-i18n="nav_services">Services</a>
                 <a href="#products" class="text-lg font-medium text-slate-300" data-i18n="nav_products">Latest
                     Arrivals</a>
+                <a href="#accessories" class="text-lg font-medium text-slate-300"
+                    onclick="document.getElementById('mobile-menu').classList.add('hidden')"
+                    data-i18n="nav_accessories">Accessories</a>
                 <a href="#contact" class="text-lg font-medium text-slate-300" data-i18n="nav_contact">Contact</a>
                 <div class="flex gap-4 pt-4 border-t border-slate-800">
                     <button onclick="openFavoritesModal()"
@@ -716,19 +721,24 @@
                 </div>
 
                 <h1 class="text-5xl lg:text-7xl font-bold leading-tight mb-6" data-i18n="hero_title">
-                    The Best <span class="gradient-text">Tech</span> in <br> Bordj Bou Arreridj
+                    Smartphones & <span class="gradient-text">Accessories</span> in <br> Bordj Bou Arreridj
                 </h1>
 
                 <p class="text-lg text-slate-400 mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed" data-i18n="hero_desc">
-                    Discover the latest smartphones and premium accessories with guaranteed authenticity and exceptional
-                    service.
+                    Discover the latest smartphones, fast chargers, earphones, cases, and original accessories with
+                    guaranteed authenticity and exceptional service.
                 </p>
 
-                <div class="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start">
+                <div class="flex flex-col sm:flex-row flex-wrap items-center gap-4 justify-center lg:justify-start">
                     <a href="#products"
                         class="w-full sm:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-semibold transition-all shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2">
                         <span data-i18n="shop_collection">Shop Collection</span>
                         <i data-lucide="arrow-right" class="w-4 h-4 rtl:rotate-180"></i>
+                    </a>
+                    <a href="#accessories"
+                        class="w-full sm:w-auto px-8 py-4 bg-violet-600/20 hover:bg-violet-600/30 text-violet-200 rounded-xl font-semibold transition-all border border-violet-500/40 flex items-center justify-center gap-2">
+                        <i data-lucide="headphones" class="w-4 h-4"></i>
+                        <span data-i18n="shop_accessories">Accessories</span>
                     </a>
                     <a href="https://maps.app.goo.gl/EDutBigGpWr4jDyx9" target="_blank"
                         class="w-full sm:w-auto px-8 py-4 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-semibold transition-all border border-slate-700 flex items-center justify-center gap-2">
@@ -791,14 +801,32 @@
             <div class="flex flex-col gap-10">
                 <!-- Grid & Controls -->
                 <main class="flex-1">
+                    <!-- Quick Category Filter Tabs -->
+                    <div class="mb-6 flex flex-wrap justify-center gap-3" id="quick-category-tabs">
+                        <button type="button" onclick="setQuickCategory('all')" data-cat-tab="all"
+                            class="quick-cat-btn px-5 py-2.5 rounded-full text-sm font-semibold border border-blue-500 bg-blue-600 text-white transition-all shadow-lg shadow-blue-600/20"
+                            data-i18n="cat_all">All</button>
+                        <button type="button" onclick="setQuickCategory('phones')" data-cat-tab="phones"
+                            class="quick-cat-btn px-5 py-2.5 rounded-full text-sm font-semibold border border-slate-700 bg-slate-800/50 text-slate-300 hover:text-white hover:border-blue-500/50 transition-all"
+                            data-i18n="cat_phones">Phones</button>
+                        <button type="button" onclick="setQuickCategory('accessories')" data-cat-tab="accessories"
+                            class="quick-cat-btn px-5 py-2.5 rounded-full text-sm font-semibold border border-slate-700 bg-slate-800/50 text-slate-300 hover:text-white hover:border-violet-500/50 transition-all"
+                            data-i18n="cat_accessories">Accessories</button>
+                    </div>
+
+                    <!-- Quick Subcategory Filters (shown when Accessories is selected) -->
+                    <div id="quick-subcategory-bar" class="mb-6 hidden flex-wrap justify-center gap-2">
+                        <!-- JS injected -->
+                    </div>
+
                     <!-- Search/Filter Entry Trigger -->
                     <div class="mb-10 flex justify-center">
                         <button onclick="toggleFilters()"
                             class="w-full max-w-2xl group relative bg-slate-800/40 hover:bg-slate-800/60 border border-slate-700/50 rounded-2xl py-4 px-6 flex items-center gap-4 transition-all hover:scale-[1.01] hover:shadow-xl hover:shadow-blue-500/10 active:scale-95">
                             <i data-lucide="search"
                                 class="w-5 h-5 text-slate-400 group-hover:text-blue-500 transition-colors"></i>
-                            <span class="text-slate-400 text-sm font-medium" data-i18n="search_trigger">Search phones,
-                                filter by brand, color...</span>
+                            <span class="text-slate-400 text-sm font-medium" data-i18n="search_trigger">Search phones &
+                                accessories, filter by category, brand...</span>
                             <div
                                 class="ml-auto flex items-center gap-2 px-3 py-1 bg-slate-900/50 rounded-lg border border-white/5">
                                 <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-blue-500"></i>
@@ -884,6 +912,39 @@
                         </div>
 
                         <div class="h-px bg-white/5"></div>
+
+                        <!-- Category Filter -->
+                        <div class="filter-section expanded" id="section-category">
+                            <div class="filter-header" onclick="toggleFilterSection('section-category')">
+                                <h4 class="text-xs font-bold text-slate-500 uppercase tracking-widest"
+                                    data-i18n="category_label">Category</h4>
+                                <i data-lucide="chevron-down" class="w-4 h-4 chevron"></i>
+                            </div>
+                            <div class="filter-section-content">
+                                <div class="filter-section-inner">
+                                    <div class="grid grid-cols-3 gap-2 mt-4">
+                                        <button type="button" onclick="setQuickCategory('all')" data-drawer-cat="all"
+                                            class="px-2 py-2.5 rounded-2xl border border-slate-800 text-xs font-bold transition-all hover:bg-slate-800 bg-blue-600 border-blue-500 text-white"
+                                            data-i18n="cat_all">All</button>
+                                        <button type="button" onclick="setQuickCategory('phones')"
+                                            data-drawer-cat="phones"
+                                            class="px-2 py-2.5 rounded-2xl border border-slate-800 text-xs font-bold transition-all hover:bg-slate-800"
+                                            data-i18n="cat_phones">Phones</button>
+                                        <button type="button" onclick="setQuickCategory('accessories')"
+                                            data-drawer-cat="accessories"
+                                            class="px-2 py-2.5 rounded-2xl border border-slate-800 text-xs font-bold transition-all hover:bg-slate-800"
+                                            data-i18n="cat_accessories">Accessories</button>
+                                    </div>
+                                    <label
+                                        class="mt-4 flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                                        <input type="checkbox" id="filter-instock-only"
+                                            onchange="toggleInStockFilter(this.checked)"
+                                            class="w-4 h-4 rounded accent-emerald-500">
+                                        <span data-i18n="in_stock_only">In stock only</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
 
                         <!-- Brand Filter -->
                         <div class="filter-section expanded" id="section-brand">
@@ -972,6 +1033,33 @@
                         </div>
                     </div>
                 </aside>
+            </div>
+        </div>
+    </section>
+
+    <!-- Accessories Section -->
+    <section id="accessories" class="py-24 relative border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <span
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-300 text-xs font-bold uppercase tracking-wider mb-4">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="cat_accessories">Accessories</span>
+                </span>
+                <h2 class="text-3xl md:text-5xl font-bold mb-4" data-i18n="accessories_title">Original <span
+                        class="gradient-text">Accessories</span></h2>
+                <p class="text-slate-400 max-w-2xl mx-auto" data-i18n="accessories_desc">Fast chargers, earphones,
+                    protective cases, screen protectors, cables, and power banks for your device.</p>
+            </div>
+
+            <!-- Subcategory Quick Filters -->
+            <div id="accessories-sub-filters" class="flex flex-wrap justify-center gap-2.5 mb-12">
+                <!-- JS injected -->
+            </div>
+
+            <!-- Accessories Grid -->
+            <div id="accessories-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- JS injected -->
             </div>
         </div>
     </section>
@@ -1100,27 +1188,58 @@
 
                         <!-- Right: Details -->
                         <div class="p-8 md:p-12 flex flex-col">
-                            <span id="modal-badge"
-                                class="w-max bg-blue-500/10 text-blue-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-4 border border-blue-500/20">
-                                In Stock
-                            </span>
+                            <div class="flex flex-wrap items-center gap-2 mb-4" id="modal-badges-row">
+                                <span id="modal-badge"
+                                    class="w-max bg-blue-500/10 text-blue-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider border border-blue-500/20">
+                                    In Stock
+                                </span>
+                                <span id="modal-custom-badges" class="flex flex-wrap gap-1.5"></span>
+                            </div>
                             <h3 class="text-3xl font-bold text-white mb-2" id="modal-title">Product Name</h3>
-                            <p class="text-2xl font-bold text-blue-400 mb-6" id="modal-price">0.00 DA</p>
+                            <div class="flex flex-wrap items-baseline gap-3 mb-4">
+                                <p class="text-2xl font-bold text-blue-400" id="modal-price">0.00 DA</p>
+                                <span id="modal-compare-price"
+                                    class="hidden text-base text-slate-500 line-through font-medium"></span>
+                                <span id="modal-discount-badge"
+                                    class="hidden text-xs font-bold px-2 py-0.5 rounded-md bg-red-500/20 text-red-400 border border-red-500/30"></span>
+                            </div>
+
+                            <p id="modal-description"
+                                class="hidden text-sm text-slate-300 leading-relaxed mb-6 bg-slate-800/30 border border-slate-700/40 rounded-xl p-4">
+                            </p>
 
                             <!-- Specs Grid -->
-                            <div class="grid grid-cols-2 gap-4 mb-8">
-                                <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50">
+                            <div class="grid grid-cols-2 gap-4 mb-8" id="modal-specs-grid">
+                                <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50"
+                                    id="modal-battery-box">
                                     <p class="text-slate-400 text-xs uppercase tracking-wider mb-1" data-i18n="battery">
                                         Battery</p>
                                     <p class="font-semibold text-white" id="modal-battery">100%</p>
                                 </div>
-                                <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50">
-                                    <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">Color</p>
+                                <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50"
+                                    id="modal-color-box">
+                                    <p class="text-slate-400 text-xs uppercase tracking-wider mb-1"
+                                        data-i18n="color_label">Color</p>
                                     <p class="font-semibold text-white" id="modal-color">Black</p>
                                 </div>
-                                <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 col-span-2">
-                                    <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">Storage</p>
+                                <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 col-span-2"
+                                    id="modal-storage-box">
+                                    <p class="text-slate-400 text-xs uppercase tracking-wider mb-1" data-i18n="storage">
+                                        Storage</p>
                                     <p class="font-semibold text-white" id="modal-storage">256GB</p>
+                                </div>
+                                <!-- Accessory-specific specs -->
+                                <div class="hidden bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 col-span-2"
+                                    id="modal-subcategory-box">
+                                    <p class="text-slate-400 text-xs uppercase tracking-wider mb-1"
+                                        data-i18n="subcategory_label">Subcategory</p>
+                                    <p class="font-semibold text-violet-300" id="modal-subcategory">-</p>
+                                </div>
+                                <div class="hidden bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 col-span-2"
+                                    id="modal-compatibility-box">
+                                    <p class="text-slate-400 text-xs uppercase tracking-wider mb-2"
+                                        data-i18n="compatibility_label">Compatibility</p>
+                                    <div class="flex flex-wrap gap-1.5" id="modal-compatibility"></div>
                                 </div>
                             </div>
 
@@ -1161,7 +1280,7 @@
                                 <button id="admin-edit-btn" onclick="quickAdminEdit()"
                                     class="w-full py-4 bg-blue-600/10 hover:bg-blue-600/20 text-blue-500 rounded-xl font-bold transition-all border border-blue-500/20 hidden flex items-center justify-center gap-2">
                                     <i data-lucide="edit" class="w-4 h-4"></i>
-                                    تعديل بيانات الهاتف (المسؤول)
+                                    <span data-i18n="edit_product_admin">تعديل بيانات المنتج (المسؤول)</span>
                                 </button>
                             </div>
                         </div>
@@ -1310,12 +1429,200 @@
         let activeFilters = {
             search: '',
             sort: 'newest',
+            category: 'all',
+            subcategories: [],
+            inStockOnly: false,
             brands: [],
             conditions: [],
             storages: [],
             colors: [],
             rams: []
         };
+        let activeAccessorySubcategory = 'all';
+
+        const ACCESSORY_SUB_KEYS = [
+            'chargers', 'earphones', 'cases', 'screen-protectors',
+            'cables', 'powerbanks', 'adapters', 'mounts', 'smartwatch', 'other'
+        ];
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normalizeDigits(str) {
+            const ar = '٠١٢٣٤٥٦٧٨٩';
+            return String(str).replace(/[٠-٩]/g, d => ar.indexOf(d));
+        }
+
+        function parsePriceValue(raw) {
+            if (raw === undefined || raw === null) return 0;
+            if (typeof raw === 'number' && isFinite(raw)) return raw;
+            let cleaned = normalizeDigits(raw)
+                .replace(/(DZD|DA|EUR|USD|دج|€|\$)/gi, '')
+                .replace(/[\s\u00A0\u202F]+/g, '')
+                .trim();
+            if (!cleaned) return 0;
+            if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(cleaned)) {
+                cleaned = cleaned.replace(/,/g, '');
+            } else if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+                cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+            } else if (cleaned.includes(',') && !cleaned.includes('.')) {
+                const parts = cleaned.split(',');
+                if (parts.length === 2 && parts[1].length <= 2) cleaned = parts[0] + '.' + parts[1];
+                else cleaned = cleaned.replace(/,/g, '');
+            }
+            const num = parseFloat(cleaned);
+            return isFinite(num) ? Math.round(num * 100) / 100 : 0;
+        }
+
+        function formatPriceNumber(num) {
+            if (num === null || num === undefined || isNaN(num)) return '';
+            const hasDecimals = Math.abs(num - Math.round(num)) > 0.001;
+            return Number(num).toLocaleString('en-US', {
+                minimumFractionDigits: hasDecimals ? 2 : 0,
+                maximumFractionDigits: hasDecimals ? 2 : 0
+            });
+        }
+
+        function getCurrencyLabel(currency) {
+            if (currency === 'EUR') return '€';
+            if (currency === 'USD') return '$';
+            return currentLang === 'ar' ? 'دج' : 'DZD';
+        }
+
+        function formatProductPrice(priceVal, rawPrice, currency) {
+            const label = getCurrencyLabel(currency);
+            const num = (typeof priceVal === 'number' && isFinite(priceVal) && priceVal > 0)
+                ? priceVal
+                : parsePriceValue(rawPrice);
+            if (num > 0) return `${formatPriceNumber(num)} ${label}`;
+            return rawPrice ? `${rawPrice} ${label}` : `0 ${label}`;
+        }
+
+        function getProductCategory(p) {
+            return p && p.category === 'accessories' ? 'accessories' : 'phones';
+        }
+
+        function getSubcategoryLabel(sub) {
+            const t = translations[currentLang] || translations.en;
+            const key = 'sub_' + String(sub || 'other').replace(/-/g, '_');
+            return t[key] || sub || t.sub_other || 'Other';
+        }
+
+        function getStockCount(p) {
+            if (!p) return 0;
+            if (p.stock !== undefined && p.stock !== null && p.stock !== '') {
+                const n = parseInt(p.stock);
+                return isNaN(n) || n < 0 ? 0 : n;
+            }
+            if (p.quantity !== undefined && p.quantity !== null && p.quantity !== '') {
+                const n = parseInt(p.quantity);
+                return isNaN(n) || n < 0 ? 0 : n;
+            }
+            return 0;
+        }
+
+        function isProductSold(p) {
+            return Boolean(p && (p.sold === true || p.sold === 'true'));
+        }
+
+        function isProductInStock(p) {
+            if (!p || isProductSold(p)) return false;
+            if (typeof p.inStock === 'boolean') return p.inStock && getStockCount(p) > 0;
+            return getStockCount(p) > 0;
+        }
+
+        function getCompatibilityList(p) {
+            if (!p || !p.compatibility) return [];
+            if (Array.isArray(p.compatibility)) return p.compatibility.map(v => String(v).trim()).filter(Boolean);
+            return String(p.compatibility).split(/[,،]+/).map(v => v.trim()).filter(Boolean);
+        }
+
+        function getBadgesList(p) {
+            if (!p || !p.badges) return [];
+            if (Array.isArray(p.badges)) return p.badges.map(v => String(v).trim()).filter(Boolean);
+            return String(p.badges).split(/[,،]+/).map(v => v.trim()).filter(Boolean);
+        }
+
+        function setQuickCategory(cat) {
+            activeFilters.category = cat;
+            if (cat !== 'accessories') {
+                activeFilters.subcategories = [];
+            }
+            updateQuickCategoryUI();
+            applyFilters();
+        }
+
+        function toggleQuickSubcategory(sub) {
+            if (sub === 'all') {
+                activeFilters.subcategories = [];
+            } else {
+                const idx = activeFilters.subcategories.indexOf(sub);
+                if (idx === -1) activeFilters.subcategories.push(sub);
+                else activeFilters.subcategories.splice(idx, 1);
+            }
+            renderQuickSubcategoryBar();
+            applyFilters();
+        }
+
+        function toggleInStockFilter(checked) {
+            activeFilters.inStockOnly = Boolean(checked);
+            applyFilters();
+        }
+
+        function updateQuickCategoryUI() {
+            const cat = activeFilters.category;
+            document.querySelectorAll('.quick-cat-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-cat-tab') === cat;
+                btn.classList.toggle('bg-blue-600', isActive && cat !== 'accessories');
+                btn.classList.toggle('border-blue-500', isActive && cat !== 'accessories');
+                btn.classList.toggle('bg-violet-600', isActive && cat === 'accessories');
+                btn.classList.toggle('border-violet-500', isActive && cat === 'accessories');
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('shadow-lg', isActive);
+                btn.classList.toggle('bg-slate-800/50', !isActive);
+                btn.classList.toggle('border-slate-700', !isActive);
+                btn.classList.toggle('text-slate-300', !isActive);
+            });
+            document.querySelectorAll('[data-drawer-cat]').forEach(btn => {
+                const isActive = btn.getAttribute('data-drawer-cat') === cat;
+                btn.classList.toggle('bg-blue-600', isActive);
+                btn.classList.toggle('border-blue-500', isActive);
+                btn.classList.toggle('text-white', isActive);
+            });
+            renderQuickSubcategoryBar();
+        }
+
+        function renderQuickSubcategoryBar() {
+            const bar = document.getElementById('quick-subcategory-bar');
+            if (!bar) return;
+            if (activeFilters.category !== 'accessories') {
+                bar.classList.add('hidden');
+                bar.classList.remove('flex');
+                return;
+            }
+            const t = translations[currentLang] || translations.en;
+            bar.classList.remove('hidden');
+            bar.classList.add('flex');
+            const isAll = activeFilters.subcategories.length === 0;
+            bar.innerHTML = [
+                `<button type="button" onclick="toggleQuickSubcategory('all')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${isAll ? 'bg-violet-600 border-violet-500 text-white' : 'bg-slate-900/60 border-slate-700 text-slate-400 hover:text-white'}">${escapeHtml(t.sub_all || 'All')}</button>`,
+                ...ACCESSORY_SUB_KEYS.map(sub => {
+                    const active = activeFilters.subcategories.includes(sub);
+                    return `<button type="button" onclick="toggleQuickSubcategory('${sub}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${active ? 'bg-violet-600 border-violet-500 text-white' : 'bg-slate-900/60 border-slate-700 text-slate-400 hover:text-white'}">${escapeHtml(getSubcategoryLabel(sub))}</button>`;
+                })
+            ].join('');
+        }
+
+        function setAccessorySubcategory(sub) {
+            activeAccessorySubcategory = sub;
+            renderAccessoriesSection();
+        }
 
         function toggleFilters() {
             document.getElementById('filter-panel').classList.toggle('open');
@@ -1329,8 +1636,7 @@
         function initFilterSystem() {
             // Initial render (likely empty until cloud loads)
             updateFilterSidebar();
-
-            // Listeners
+            updateQuickCategoryUI();
 
             // Listeners
             document.getElementById('search-input').addEventListener('input', (e) => {
@@ -1344,6 +1650,7 @@
             });
 
             applyFilters();
+            renderAccessoriesSection();
         }
 
         function updateFilterSidebar() {
@@ -1471,7 +1778,9 @@
         db.collection('products').onSnapshot(snap => {
             cloud_products = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             updateFilterSidebar(); // Refresh filters with new data
+            updateQuickCategoryUI();
             applyFilters(); // Re-render grid
+            renderAccessoriesSection(); // Re-render dedicated accessories section
             if (!document.getElementById('favorites-modal').classList.contains('hidden')) {
                 renderFavoritesList();
             }
@@ -1483,29 +1792,62 @@
         });
 
         function getAllProducts() {
-            // Merge hardcoded + Cloud CMS products
-            const mapped_cms = cloud_products.map(p => ({
-                id: p.id,
-                brand: p.brand,
-                condition: p.condition === 'New' ? 'new' : 'used',
-                storage: p.storage,
-                battery: p.battery + '%',
-                sales: 50,
-                rating: 5,
-                date: p.date || new Date().toISOString(),
-                stock: p.stock,
-                isCMS: true,
-                title: p.name,
-                price: parseInt(p.price.toString().replace(/[^0-9]/g, '')),
-                priceText: p.price + ' دج',
-                color: p.color,
-                colorKey: normalizeColor(p.color),
-                ram: p.ram ? p.ram : estimateRAM(p.name),
-                orderMedia: p.orderMedia || [],
-                images: p.media && p.media.length > 0 ? p.media.map(m => m.url) : ['./assets/iphone.png'],
-                badgeText: p.condition === 'New' ? translations[currentLang].badge_new_arrival : translations[currentLang].badge_used,
-                sold: p.sold || false
-            }));
+            // Merge hardcoded + Cloud CMS products (preserving backward compatibility for legacy phones)
+            const t = translations[currentLang] || translations.en;
+            const mapped_cms = cloud_products.map(p => {
+                const category = getProductCategory(p);
+                const isAcc = category === 'accessories';
+                const priceVal = typeof p.priceValue === 'number' && isFinite(p.priceValue)
+                    ? p.priceValue
+                    : parsePriceValue(p.price);
+                const compareVal = typeof p.compareAtPriceValue === 'number' && isFinite(p.compareAtPriceValue)
+                    ? p.compareAtPriceValue
+                    : (p.compareAtPrice ? parsePriceValue(p.compareAtPrice) : null);
+                const currency = p.currency || 'DZD';
+                const mediaImages = (p.media && p.media.length > 0)
+                    ? p.media.filter(m => m.type !== 'video').map(m => m.url)
+                    : (Array.isArray(p.images) ? p.images : []);
+                const stock = getStockCount(p);
+                const sold = isProductSold(p);
+                const inStock = isProductInStock(p);
+
+                return {
+                    id: p.id,
+                    category,
+                    subcategory: isAcc ? (p.subcategory || 'other') : '',
+                    compatibility: isAcc ? getCompatibilityList(p) : [],
+                    badges: getBadgesList(p),
+                    description: p.description || '',
+                    brand: p.brand || '',
+                    condition: p.condition === 'Used' ? 'used' : 'new',
+                    storage: p.storage || '',
+                    battery: p.battery ? String(p.battery).replace('%', '') + '%' : '',
+                    sales: 50,
+                    rating: 5,
+                    date: p.date || new Date().toISOString(),
+                    stock,
+                    quantity: stock,
+                    inStock,
+                    isCMS: true,
+                    title: p.name || '',
+                    currency,
+                    price: priceVal,
+                    priceText: formatProductPrice(priceVal, p.price, currency),
+                    compareAtPrice: (compareVal && compareVal > priceVal) ? compareVal : null,
+                    compareAtPriceText: (compareVal && compareVal > priceVal) ? formatProductPrice(compareVal, p.compareAtPrice, currency) : null,
+                    color: p.color || '',
+                    colorKey: normalizeColor(p.color),
+                    ram: !isAcc ? (p.ram ? p.ram : estimateRAM(p.name)) : '',
+                    orderMedia: p.orderMedia || [],
+                    mediaItems: [
+                        ...((p.media && p.media.length > 0) ? p.media : mediaImages.map(url => ({ url, type: 'image' }))),
+                        ...(p.orderMedia || [])
+                    ],
+                    images: mediaImages.length > 0 ? mediaImages : ['./assets/iphone.png'],
+                    badgeText: p.condition === 'Used' ? t.badge_used : (t.filter_new || 'New'),
+                    sold
+                };
+            });
 
             const cmsIds = mapped_cms.map(p => p.id);
             const hardcodedFiltered = Object.values(products_db).filter(p => !cmsIds.includes(p.id));
@@ -1557,18 +1899,45 @@
         function applyFilters() {
             let filtered = getAllProducts();
 
-            // Search
+            // Category
+            if (activeFilters.category && activeFilters.category !== 'all') {
+                filtered = filtered.filter(p => getProductCategory(p) === activeFilters.category);
+            }
+
+            // Subcategory (Accessories)
+            if (activeFilters.subcategories.length > 0) {
+                filtered = filtered.filter(p =>
+                    getProductCategory(p) === 'accessories' && activeFilters.subcategories.includes(p.subcategory)
+                );
+            }
+
+            // In Stock Only
+            if (activeFilters.inStockOnly) {
+                filtered = filtered.filter(p => p.inStock && !p.sold && p.stock > 0);
+            }
+
+            // Search (name, brand, description, subcategory, compatibility, badges)
             if (activeFilters.search) {
                 const s = activeFilters.search.toLowerCase();
                 filtered = filtered.filter(p => {
-                    const title = p.isCMS ? p.title : translations[currentLang][p.titleKey];
-                    return title.toLowerCase().includes(s) || p.brand.toLowerCase().includes(s);
+                    const title = p.isCMS ? p.title : (translations[currentLang][p.titleKey] || '');
+                    const compat = (p.compatibility || []).join(' ');
+                    const badges = (p.badges || []).join(' ');
+                    const subLabel = p.subcategory ? getSubcategoryLabel(p.subcategory) : '';
+                    const haystack = [title, p.brand, p.description, p.subcategory, subLabel, compat, badges]
+                        .filter(Boolean).join(' ').toLowerCase();
+                    return haystack.includes(s);
                 });
             }
 
             // Brand
             if (activeFilters.brands.length > 0) {
                 filtered = filtered.filter(p => activeFilters.brands.includes(p.brand));
+            }
+
+            // Color
+            if (activeFilters.colors.length > 0) {
+                filtered = filtered.filter(p => activeFilters.colors.includes(p.colorKey));
             }
 
             // Condition
@@ -1610,7 +1979,15 @@
             renderProductsGrid(filtered);
             document.getElementById('results-count').textContent = filtered.length;
 
-            const isFilterActive = activeFilters.search || activeFilters.brands.length > 0 || activeFilters.conditions.length > 0 || activeFilters.storages.length > 0 || activeFilters.rams.length > 0;
+            const isFilterActive = activeFilters.search ||
+                activeFilters.category !== 'all' ||
+                activeFilters.subcategories.length > 0 ||
+                activeFilters.inStockOnly ||
+                activeFilters.brands.length > 0 ||
+                activeFilters.colors.length > 0 ||
+                activeFilters.conditions.length > 0 ||
+                activeFilters.storages.length > 0 ||
+                activeFilters.rams.length > 0;
             const resultsMsg = document.getElementById('results-message');
             if (isFilterActive) {
                 resultsMsg.classList.remove('hidden');
@@ -1621,69 +1998,183 @@
             }
         }
 
+        function buildProductCardHtml(p) {
+            const t = translations[currentLang] || translations.en;
+            const isFav = favorites.includes(p.id);
+            const isAcc = getProductCategory(p) === 'accessories';
+            const title = escapeHtml(p.isCMS ? p.title : (t[p.titleKey] || ''));
+            const price = escapeHtml(p.isCMS ? p.priceText : (t[p.priceKey] || ''));
+            const badge = escapeHtml(p.isCMS ? p.badgeText : (t[p.badgeKey] || ''));
+            const color = escapeHtml(p.isCMS ? p.color : (t[p.colorKey] || p.colorKey));
+            const hasDiscount = p.compareAtPrice && p.compareAtPrice > p.price;
+            const discountPct = hasDiscount ? Math.round(((p.compareAtPrice - p.price) / p.compareAtPrice) * 100) : 0;
+
+            let stockHtml = '';
+            if (p.sold) {
+                stockHtml = `<div class="mt-3 text-[10px] font-bold text-slate-100 bg-red-600 px-2.5 py-1 rounded-lg w-max flex items-center gap-1 border border-red-500 shadow-lg shadow-red-600/20">
+                                <i data-lucide="check-circle" class="w-3 h-3"></i>
+                                ${escapeHtml(t.sold_out || 'Sold Out')}
+                             </div>`;
+            } else if (!p.inStock || p.stock === 0) {
+                stockHtml = `<div class="mt-3 text-[10px] font-bold text-red-400 bg-red-500/10 px-2.5 py-1 rounded-lg w-max flex items-center gap-1 border border-red-500/20">
+                                <i data-lucide="alert-circle" class="w-3 h-3"></i>
+                                ${escapeHtml(t.out_of_stock || 'Out of stock')}
+                             </div>`;
+            } else if (p.stock > 0 && p.stock <= 5) {
+                stockHtml = `<div class="mt-3 text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg w-max flex items-center gap-1 border border-amber-500/20">
+                                <i data-lucide="alert-triangle" class="w-3 h-3"></i>
+                                ${escapeHtml(getStockMessage(p.stock))}
+                             </div>`;
+            } else if (isAcc) {
+                stockHtml = `<div class="mt-3 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg w-max flex items-center gap-1 border border-emerald-500/20">
+                                <i data-lucide="check-circle-2" class="w-3 h-3"></i>
+                                ${escapeHtml(t.in_stock_label || 'In Stock')} (${p.stock})
+                             </div>`;
+            }
+
+            const topBadgeHtml = isAcc
+                ? `<span class="bg-violet-600/90 text-white text-[11px] font-bold px-3 py-1 rounded-full tracking-wide">${escapeHtml(getSubcategoryLabel(p.subcategory))}</span>`
+                : `<span class="bg-${p.condition === 'new' ? 'purple' : 'green'}-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">${badge}</span>`;
+
+            let detailsHtml = '';
+            if (isAcc) {
+                const desc = p.description
+                    ? `<p class="text-xs text-slate-400 line-clamp-2 mb-3">${escapeHtml(p.description)}</p>`
+                    : '';
+                const badgesHtml = (p.badges && p.badges.length > 0)
+                    ? `<div class="flex flex-wrap gap-1.5 mb-3">${p.badges.slice(0, 3).map(b =>
+                        `<span class="text-[10px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md">${escapeHtml(b)}</span>`
+                    ).join('')}</div>`
+                    : '';
+                const compatHtml = (p.compatibility && p.compatibility.length > 0)
+                    ? `<div class="flex flex-wrap items-center gap-1.5 mb-2">
+                            <span class="text-[10px] text-slate-500 uppercase tracking-wider">${escapeHtml(t.compatibility_label || 'Compatible')}:</span>
+                            ${p.compatibility.slice(0, 3).map(c =>
+                        `<span class="text-[10px] text-slate-300 bg-slate-700/50 px-2 py-0.5 rounded">${escapeHtml(c)}</span>`
+                    ).join('')}
+                            ${p.compatibility.length > 3 ? `<span class="text-[10px] text-slate-400">+${p.compatibility.length - 3}</span>` : ''}
+                       </div>`
+                    : '';
+                detailsHtml = badgesHtml + desc + compatHtml;
+            } else {
+                const phoneBadges = [
+                    p.battery ? `<span class="text-xs text-slate-400 bg-slate-700/50 px-2 py-1 rounded"><span data-i18n="battery">${escapeHtml(t.battery)}</span>: ${escapeHtml(p.battery)}</span>` : '',
+                    color ? `<span class="text-xs text-slate-400 bg-slate-700/50 px-2 py-1 rounded">${color}</span>` : '',
+                    p.storage ? `<span class="text-xs text-slate-400 bg-slate-700/50 px-2 py-1 rounded">${escapeHtml(p.storage)}</span>` : ''
+                ].filter(Boolean).join('');
+                detailsHtml = `<div class="flex flex-wrap gap-2 mb-4">${phoneBadges}</div>`;
+            }
+
+            return `
+                <button onclick="toggleFavorite('${escapeHtml(p.id)}')" class="absolute top-4 left-4 z-20 ${isFav ? 'text-pink-500' : 'text-slate-400'} hover:text-pink-500 transition-colors p-2 rounded-full bg-slate-900/50 backdrop-blur-sm">
+                    <i data-lucide="heart" class="w-5 h-5 fav-icon-${escapeHtml(p.id)} ${isFav ? 'fill-current' : ''}"></i>
+                </button>
+                <div class="absolute top-0 right-0 p-4 flex flex-col items-end gap-1.5 z-10">
+                    ${topBadgeHtml}
+                    ${hasDiscount ? `<span class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">-${discountPct}%</span>` : ''}
+                </div>
+                <div class="h-64 mb-6 flex items-center justify-center p-4 cursor-pointer" onclick="openProductModal('${escapeHtml(p.id)}')">
+                    <img src="${escapeHtml(p.images[0])}" alt="${title}" class="h-full max-w-full object-contain drop-shadow-2xl group-hover:scale-105 transition-transform duration-500">
+                </div>
+                <h3 class="text-2xl font-bold mb-2 cursor-pointer hover:text-blue-400 transition-colors" onclick="openProductModal('${escapeHtml(p.id)}')">${title}</h3>
+                ${detailsHtml}
+                ${stockHtml}
+                <div class="flex items-center justify-between mt-auto pt-6 gap-2">
+                    <div class="flex flex-col">
+                        <span class="text-blue-400 font-bold text-lg">${price}</span>
+                        ${hasDiscount ? `<span class="text-xs text-slate-500 line-through">${escapeHtml(p.compareAtPriceText)}</span>` : ''}
+                    </div>
+                    <button onclick="openProductModal('${escapeHtml(p.id)}')"
+                        class="w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center hover:bg-blue-500 hover:text-white transition-colors flex-shrink-0">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            `;
+        }
+
         function renderProductsGrid(products) {
             const grid = document.getElementById('products-grid');
             grid.innerHTML = '';
-            const t = translations[currentLang];
+            const t = translations[currentLang] || translations.en;
 
-            products.forEach(p => {
-                const isFav = favorites.includes(p.id);
-                const title = p.isCMS ? p.title : t[p.titleKey];
-                const price = p.isCMS ? p.priceText : t[p.priceKey];
-                const badge = p.isCMS ? p.badgeText : t[p.badgeKey];
-                const color = p.isCMS ? p.color : (t[p.colorKey] || p.colorKey);
-
-                let stockHtml = '';
-                if (p.stock > 0 && p.stock <= 5) {
-                    stockHtml = `<div class="mt-3 text-[10px] font-bold text-amber-500 bg-amber-500/10 px-2.5 py-1 rounded-lg w-max flex items-center gap-1 border border-amber-500/20">
-                                    <i data-lucide="alert-triangle" class="w-3 h-3"></i>
-                                    ${getStockMessage(p.stock)}
-                                 </div>`;
-                } else if (p.stock === 0) {
-                    stockHtml = `<div class="mt-3 text-[10px] font-bold text-red-500 bg-red-500/10 px-2.5 py-1 rounded-lg w-max flex items-center gap-1 border border-red-500/20">
-                                    <i data-lucide="alert-circle" class="w-3 h-3"></i>
-                                     ${t.out_of_stock}
-                                 </div>`;
-                }
-
-                if (p.sold) {
-                    stockHtml = `<div class="mt-3 text-[10px] font-bold text-slate-100 bg-red-600 px-2.5 py-1 rounded-lg w-max flex items-center gap-1 border border-red-500 shadow-lg shadow-red-600/20">
-                                    <i data-lucide="check-circle" class="w-3 h-3"></i>
-                                    ${t.sold_out || 'Sold Out'}
-                                 </div>`;
-                }
-
-                const card = document.createElement('div');
-                card.className = `bg-slate-800/50 rounded-3xl p-8 border border-slate-700/50 card-hovering group relative overflow-hidden flex flex-col ${p.sold ? 'opacity-75 grayscale-[0.3]' : ''}`;
-                card.innerHTML = `
-                    <button onclick="toggleFavorite('${p.id}')" class="absolute top-4 left-4 z-20 ${isFav ? 'text-pink-500' : 'text-slate-400'} hover:text-pink-500 transition-colors p-2 rounded-full bg-slate-900/50 backdrop-blur-sm">
-                        <i data-lucide="heart" class="w-5 h-5 fav-icon-${p.id} ${isFav ? 'fill-current' : ''}"></i>
-                    </button>
-                    <div class="absolute top-0 right-0 p-4">
-                        <span class="bg-${p.condition === 'new' ? 'purple' : 'green'}-500 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                            ${badge}
-                        </span>
-                    </div>
-                    <div class="h-64 mb-8 flex items-center justify-center p-4">
-                        <img src="${p.images[0]}" alt="${title}" class="h-full object-contain drop-shadow-2xl group-hover:scale-105 transition-transform duration-500">
-                    </div>
-                    <h3 class="text-2xl font-bold mb-2">${title}</h3>
-                    <div class="flex flex-wrap gap-2 mb-4">
-                        <span class="text-xs text-slate-400 bg-slate-700/50 px-2 py-1 rounded">
-                            <span data-i18n="battery">${t.battery}</span>: ${p.battery}
-                        </span>
-                        <span class="text-xs text-slate-400 bg-slate-700/50 px-2 py-1 rounded">${color}</span>
-                        <span class="text-xs text-slate-400 bg-slate-700/50 px-2 py-1 rounded">${p.storage}</span>
-                    </div>
-                    ${stockHtml}
-                    <div class="flex items-center justify-between mt-auto pt-6">
-                        <span class="text-blue-400 font-bold text-lg">${price}</span>
-                        <button onclick="openProductModal('${p.id}')"
-                            class="w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center hover:bg-blue-500 hover:text-white transition-colors">
-                            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-                        </button>
+            if (products.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16 bg-slate-900/40 rounded-3xl border border-slate-800/60">
+                        <i data-lucide="package-search" class="w-12 h-12 text-slate-600 mx-auto mb-3"></i>
+                        <p class="text-slate-400 text-sm">${escapeHtml(t.no_products_found || 'No matching products found.')}</p>
                     </div>
                 `;
+                lucide.createIcons();
+                return;
+            }
+
+            products.forEach(p => {
+                const card = document.createElement('div');
+                card.className = `bg-slate-800/50 rounded-3xl p-8 border border-slate-700/50 card-hovering group relative overflow-hidden flex flex-col ${p.sold ? 'opacity-75 grayscale-[0.3]' : ''}`;
+                card.innerHTML = buildProductCardHtml(p);
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function renderAccessoriesSection() {
+            const filterContainer = document.getElementById('accessories-sub-filters');
+            const grid = document.getElementById('accessories-grid');
+            if (!filterContainer || !grid) return;
+
+            const t = translations[currentLang] || translations.en;
+            const allAccessories = getAllProducts().filter(p => getProductCategory(p) === 'accessories');
+
+            // Render subcategory filter pills with live counts
+            const pills = [
+                { key: 'all', label: t.sub_all || 'All', count: allAccessories.length },
+                ...ACCESSORY_SUB_KEYS.map(key => ({
+                    key,
+                    label: getSubcategoryLabel(key),
+                    count: allAccessories.filter(a => a.subcategory === key).length
+                }))
+            ];
+
+            filterContainer.innerHTML = pills.map(pill => {
+                const active = activeAccessorySubcategory === pill.key;
+                const dim = pill.key !== 'all' && pill.count === 0 ? 'opacity-50' : '';
+                return `
+                    <button type="button" onclick="setAccessorySubcategory('${pill.key}')"
+                        class="px-4 py-2 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 ${dim} ${active
+                            ? 'bg-violet-600 border-violet-500 text-white shadow-lg shadow-violet-600/20'
+                            : 'bg-slate-800/50 border-slate-700 text-slate-300 hover:border-violet-500/50 hover:text-white'}">
+                        <span>${escapeHtml(pill.label)}</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-slate-900/70 text-slate-400'}">${pill.count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const filtered = activeAccessorySubcategory === 'all'
+                ? allAccessories
+                : allAccessories.filter(a => a.subcategory === activeAccessorySubcategory);
+
+            grid.innerHTML = '';
+            if (filtered.length === 0) {
+                const emptyText = allAccessories.length === 0
+                    ? (t.accessories_empty || 'No accessories added yet. Check back soon!')
+                    : (t.accessories_no_match || 'No accessories in this category yet.');
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16 px-6 bg-slate-900/40 rounded-3xl border border-slate-800/60">
+                        <i data-lucide="headphones" class="w-12 h-12 text-violet-400/50 mx-auto mb-4"></i>
+                        <p class="text-slate-300 font-medium mb-2">${escapeHtml(emptyText)}</p>
+                        ${activeAccessorySubcategory !== 'all'
+                            ? `<button type="button" onclick="setAccessorySubcategory('all')" class="mt-3 px-5 py-2 rounded-full bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/30 text-violet-200 text-xs font-semibold transition-all">${escapeHtml(t.sub_all || 'All')}</button>`
+                            : ''}
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = `bg-slate-800/50 rounded-3xl p-8 border border-slate-700/50 card-hovering group relative overflow-hidden flex flex-col ${p.sold ? 'opacity-75 grayscale-[0.3]' : ''}`;
+                card.innerHTML = buildProductCardHtml(p);
                 grid.appendChild(card);
             });
             lucide.createIcons();
@@ -1702,82 +2193,144 @@
         function openProductModal(id) {
             // Find in hardcoded or Cloud CMS
             let product = products_db[id];
-            const t = translations[currentLang];
+            const t = translations[currentLang] || translations.en;
 
             if (!product) {
                 const found = cloud_products.find(cp => cp.id === id);
                 if (found) {
-                    const allMedia = [
-                        ...(found.media || []),
-                        ...(found.orderMedia || [])
-                    ];
+                    const category = getProductCategory(found);
+                    const isAcc = category === 'accessories';
+                    const priceVal = typeof found.priceValue === 'number' && isFinite(found.priceValue)
+                        ? found.priceValue
+                        : parsePriceValue(found.price);
+                    const compareVal = typeof found.compareAtPriceValue === 'number' && isFinite(found.compareAtPriceValue)
+                        ? found.compareAtPriceValue
+                        : (found.compareAtPrice ? parsePriceValue(found.compareAtPrice) : null);
+                    const currency = found.currency || 'DZD';
+                    const mediaList = (found.media && found.media.length > 0)
+                        ? found.media.map(m => ({ url: m.url, type: m.type || 'image' }))
+                        : (Array.isArray(found.images) ? found.images.map(url => ({ url, type: 'image' })) : []);
+                    const orderList = (found.orderMedia || []).map(m => ({ url: m.url, type: m.type || 'image' }));
+                    const hasDiscount = compareVal && compareVal > priceVal;
+
                     product = {
+                        category,
+                        subcategory: found.subcategory || 'other',
+                        compatibility: isAcc ? getCompatibilityList(found) : [],
+                        badges: getBadgesList(found),
+                        description: found.description || '',
                         title: found.name,
-                        price: found.price + ' دج',
-                        battery: found.battery + '%',
-                        color: found.color,
-                        storage: found.storage,
-                        badge: found.condition === 'New' ? (currentLang === 'ar' ? 'جديد' : 'New') : (currentLang === 'ar' ? 'مستعمل' : 'Used'),
-                        stock: found.stock,
-                        sold: found.sold,
-                        images: allMedia.length > 0 ? allMedia.map(m => m.url) : ['./assets/iphone.png']
+                        price: formatProductPrice(priceVal, found.price, currency),
+                        comparePrice: hasDiscount ? formatProductPrice(compareVal, found.compareAtPrice, currency) : null,
+                        discountPct: hasDiscount ? Math.round(((compareVal - priceVal) / compareVal) * 100) : 0,
+                        battery: found.battery ? String(found.battery).replace('%', '') + '%' : '-',
+                        color: found.color || '-',
+                        storage: found.storage || '-',
+                        badge: isAcc
+                            ? getSubcategoryLabel(found.subcategory)
+                            : (found.condition === 'Used' ? (t.badge_used || 'Used') : (t.filter_new || 'New')),
+                        stock: getStockCount(found),
+                        inStock: isProductInStock(found),
+                        sold: isProductSold(found),
+                        mediaItems: [...mediaList, ...orderList]
                     };
                 }
             } else {
                 product = {
+                    category: 'phones',
+                    compatibility: [],
+                    badges: [],
+                    description: '',
                     title: t[product.titleKey],
                     price: t[product.priceKey],
+                    comparePrice: null,
+                    discountPct: 0,
                     battery: product.battery,
                     color: t[product.colorKey] || product.colorKey,
                     storage: product.storage,
                     badge: t[product.badgeKey],
                     stock: product.stock,
+                    inStock: !product.sold && product.stock > 0,
                     sold: product.sold,
-                    images: product.images
+                    mediaItems: (product.images || []).map(url => ({ url, type: 'image' }))
                 };
             }
 
             if (!product) return;
 
+            const isAcc = product.category === 'accessories';
             document.getElementById('modal-title').textContent = product.title;
             document.getElementById('modal-price').textContent = product.price;
+            document.getElementById('modal-badge').textContent = product.badge;
+
+            const compareEl = document.getElementById('modal-compare-price');
+            const discountEl = document.getElementById('modal-discount-badge');
+            if (product.comparePrice) {
+                compareEl.textContent = product.comparePrice;
+                compareEl.classList.remove('hidden');
+                discountEl.textContent = `-${product.discountPct}%`;
+                discountEl.classList.remove('hidden');
+            } else {
+                compareEl.classList.add('hidden');
+                discountEl.classList.add('hidden');
+            }
+
+            const customBadgesEl = document.getElementById('modal-custom-badges');
+            customBadgesEl.innerHTML = (product.badges || []).map(b =>
+                `<span class="bg-amber-500/10 text-amber-300 text-[11px] font-bold px-2.5 py-1 rounded-full border border-amber-500/20">${escapeHtml(b)}</span>`
+            ).join('');
+
+            const descEl = document.getElementById('modal-description');
+            if (product.description) {
+                descEl.textContent = product.description;
+                descEl.classList.remove('hidden');
+            } else {
+                descEl.classList.add('hidden');
+            }
+
+            // Switch phone vs accessory spec boxes
+            document.getElementById('modal-battery-box').classList.toggle('hidden', isAcc);
+            document.getElementById('modal-storage-box').classList.toggle('hidden', isAcc);
+            document.getElementById('modal-color-box').classList.toggle('hidden', isAcc && (!product.color || product.color === '-'));
+            document.getElementById('modal-subcategory-box').classList.toggle('hidden', !isAcc);
+            document.getElementById('modal-compatibility-box').classList.toggle('hidden', !isAcc || product.compatibility.length === 0);
+
             document.getElementById('modal-battery').textContent = product.battery;
             document.getElementById('modal-color').textContent = product.color;
             document.getElementById('modal-storage').textContent = product.storage;
-            document.getElementById('modal-badge').textContent = product.badge;
+            document.getElementById('modal-subcategory').textContent = getSubcategoryLabel(product.subcategory);
+            document.getElementById('modal-compatibility').innerHTML = (product.compatibility || []).map(c =>
+                `<span class="text-xs font-medium text-slate-200 bg-slate-700/60 px-2.5 py-1 rounded-lg border border-slate-600/40">${escapeHtml(c)}</span>`
+            ).join('');
 
             // Rarity / Stock Handle
             const rarityEl = document.getElementById('modal-rarity');
             const rarityText = document.getElementById('modal-rarity-text');
-            if (product.stock > 0 && product.stock <= 5) {
-                rarityEl.classList.remove('hidden');
-                rarityText.textContent = getStockMessage(product.stock);
-                // Reset styles from potential out-of-stock state
-                rarityEl.querySelector('div').classList.replace('text-red-500', 'text-amber-500');
-                rarityEl.querySelector('div').classList.replace('bg-red-500/10', 'bg-amber-500/10');
-            } else if (product.stock === 0) {
-                rarityEl.classList.remove('hidden');
-                rarityText.textContent = t.out_of_stock || "Out of stock";
-                rarityEl.querySelector('div').classList.replace('text-amber-500', 'text-red-500');
-                rarityEl.querySelector('div').classList.replace('bg-amber-500/10', 'bg-red-500/10');
-            } else {
-                rarityEl.classList.add('hidden');
-            }
+            const rarityBox = rarityEl.querySelector('div');
+            rarityBox.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl border shadow-sm';
 
             if (product.sold) {
                 rarityEl.classList.remove('hidden');
-                rarityText.textContent = t.sold_out_desc || 'This phone is sold';
-                rarityEl.querySelector('div').classList.replace('text-amber-500', 'text-slate-100');
-                rarityEl.querySelector('div').classList.replace('text-red-500', 'text-slate-100');
-                rarityEl.querySelector('div').classList.add('bg-red-600', 'border-red-500');
-                rarityEl.querySelector('div').classList.remove('bg-amber-500/10', 'bg-red-500/10', 'border-amber-500/20', 'border-red-500/20');
+                rarityText.textContent = isAcc ? (t.sold_out || 'Sold') : (t.sold_out_desc || 'This phone is sold');
+                rarityBox.classList.add('bg-red-600', 'text-slate-100', 'border-red-500');
+            } else if (!product.inStock || product.stock === 0) {
+                rarityEl.classList.remove('hidden');
+                rarityText.textContent = t.out_of_stock || "Out of stock";
+                rarityBox.classList.add('bg-red-500/10', 'text-red-400', 'border-red-500/20');
+            } else if (product.stock > 0 && product.stock <= 5) {
+                rarityEl.classList.remove('hidden');
+                rarityText.textContent = getStockMessage(product.stock);
+                rarityBox.classList.add('bg-amber-500/10', 'text-amber-500', 'border-amber-500/20');
             } else {
-                rarityEl.querySelector('div').classList.remove('bg-red-600', 'border-red-500');
-                rarityEl.querySelector('div').classList.add('bg-amber-500/10', 'border-amber-500/20');
+                rarityEl.classList.remove('hidden');
+                rarityText.textContent = `${t.in_stock_label || 'In Stock'} (${product.stock})`;
+                rarityBox.classList.add('bg-emerald-500/10', 'text-emerald-400', 'border-emerald-500/20');
             }
 
             // Setup Main Image / Video
-            const galleryMedia = [...(product.images || []).map(url => ({ url, type: 'image' })), ...(product.orderMedia || [])];
+            const galleryMedia = product.mediaItems && product.mediaItems.length > 0
+                ? product.mediaItems
+                : [{ url: './assets/iphone.png', type: 'image' }];
             const mainImg = document.getElementById('modal-main-image');
             const mainVideo = document.getElementById('modal-main-video') || createVideoElement();
 
@@ -1804,7 +2357,7 @@
                 }
             };
 
-            setMainMedia(galleryMedia[0] || { url: './assets/iphone.png', type: 'image' });
+            setMainMedia(galleryMedia[0]);
 
             // Build Gallery Thumbnails
             const gallery = document.getElementById('modal-gallery');
@@ -1989,15 +2542,18 @@
             const delivery = document.getElementById('order-delivery').value;
             const deliveryText = translations[currentLang][delivery + '_delivery'] || delivery;
 
+            const isAcc = getProductCategory(product) === 'accessories';
+            const priceLabel = formatProductPrice(product.priceValue, product.price, product.currency);
             const message = `*طلب جديد لبضاعة*%0A%0A` +
-                `*الهاتف:* ${product.name}%0A` +
-                `*السعر:* ${product.price} DA%0A` +
-                `*الإسم واللقب:* ${name}%0A` +
-                `*الهاتف:* ${phone}%0A` +
-                `*المدينة:* ${city}%0A` +
-                `*البلدية:* ${mun}%0A` +
-                `*الكمية:* ${qty}%0A` +
-                `*طريقة التوصيل:* ${deliveryText}%0A%0A` +
+                `*المنتج:* ${encodeURIComponent(product.name)}%0A` +
+                (isAcc ? `*الفئة:* ${encodeURIComponent(getSubcategoryLabel(product.subcategory))}%0A` : '') +
+                `*السعر:* ${encodeURIComponent(priceLabel)}%0A` +
+                `*الإسم واللقب:* ${encodeURIComponent(name)}%0A` +
+                `*الهاتف:* ${encodeURIComponent(phone)}%0A` +
+                `*المدينة:* ${encodeURIComponent(city)}%0A` +
+                `*البلدية:* ${encodeURIComponent(mun)}%0A` +
+                `*الكمية:* ${encodeURIComponent(qty)}%0A` +
+                `*طريقة التوصيل:* ${encodeURIComponent(deliveryText)}%0A%0A` +
                 `_شكرا لتعاملكم مع 34 Phone BBA_`;
 
             window.open(`https://wa.me/213668029536?text=${message}`, '_blank');
@@ -2056,12 +2612,16 @@
                     if (found) {
                         product = found;
                         title = found.name;
-                        priceText = found.price + ' دج';
+                        priceText = formatProductPrice(found.priceValue, found.price, found.currency);
                         // Prioritize Order-specific image, fallback to gallery image
-                        if (found.orderMedia && found.orderMedia.length > 0) {
+                        if (found.orderMedia && found.orderMedia.length > 0 && found.orderMedia[0].type !== 'video') {
                             img = found.orderMedia[0].url;
+                        } else if (found.media && found.media.length > 0) {
+                            img = found.media[0].url;
+                        } else if (found.images && found.images.length > 0) {
+                            img = found.images[0];
                         } else {
-                            img = found.media && found.media.length > 0 ? found.media[0].url : './assets/iphone.png';
+                            img = './assets/iphone.png';
                         }
                     }
                 } else {
@@ -2129,7 +2689,7 @@
             if (favorites.length === 0) return alert('قائمة الطلب فارغة!');
 
             const t = translations[currentLang];
-            let message = "مرحباً 34 Phone BBA، أود طلب الهواتف التالية:\n\n";
+            let message = "مرحباً 34 Phone BBA، أود طلب المنتجات التالية:\n\n";
 
             favorites.forEach(id => {
                 let p = products_db[id];
@@ -2137,7 +2697,7 @@
                     message += `- ${t[p.titleKey]} (${t[p.priceKey]})\n`;
                 } else {
                     const found = cloud_products.find(cp => cp.id === id);
-                    if (found) message += `- ${found.name} (${found.price} دج)\n`;
+                    if (found) message += `- ${found.name} (${formatProductPrice(found.priceValue, found.price, found.currency)})\n`;
                 }
             });
 
@@ -2174,6 +2734,7 @@
                 "title": "34 PHONE BBA - Premium Tech Store",
                 "nav_services": "Services",
                 "nav_products": "Latest Arrivals",
+                "nav_accessories": "Accessories",
                 "nav_contact": "Contact",
                 "nav_favorites": "Order List",
                 "favorites_title": "My Order List",
@@ -2184,7 +2745,7 @@
                 "remove_from_favorites": "Remove from List",
                 "call_now": "Call Now",
                 "filter_title": "Filters",
-                "search_placeholder": "Search phones...",
+                "search_placeholder": "Search phones & accessories...",
                 "sort_by": "Sort By",
                 "sort_newest": "Newest",
                 "sort_price_low": "Price: Low to High",
@@ -2196,19 +2757,45 @@
                 "storage": "Storage",
                 "results_found": "results found",
                 "filter_btn": "Filter",
-                "search_trigger": "Search phones, filter by brand, color...",
+                "search_trigger": "Search phones & accessories, filter by category, brand...",
                 "search_label": "Search",
                 "color_label": "Color",
                 "hero_tag": "Premium Tech Store in BBA",
                 "stock_low": "Only {n} items left in stock!",
                 "out_of_stock": "Currently out of stock",
-                "hero_title": "The Best <span class='gradient-text'>Tech</span> in <br> Bordj Bou Arreridj",
-                "hero_desc": "Discover the latest smartphones and premium accessories with guaranteed authenticity and exceptional service.",
+                "hero_title": "Smartphones & <span class='gradient-text'>Accessories</span> in <br> Bordj Bou Arreridj",
+                "hero_desc": "Discover the latest smartphones, fast chargers, earphones, cases, and original accessories with guaranteed authenticity and exceptional service.",
                 "shop_collection": "Shop Collection",
+                "shop_accessories": "Accessories",
                 "visit_store": "Visit Store",
                 "google_rating": "5-Star Google Maps Rating",
                 "latest_arrivals_title": "Latest <span class='text-blue-500'>Arrivals</span>",
-                "products_desc": "Experience the pinnacle of mobile technology.",
+                "products_desc": "Experience the pinnacle of mobile technology and original accessories.",
+                "category_label": "Category",
+                "cat_all": "All",
+                "cat_phones": "Phones",
+                "cat_accessories": "Accessories",
+                "in_stock_only": "In stock only",
+                "in_stock_label": "In Stock",
+                "accessories_title": "Original <span class='gradient-text'>Accessories</span>",
+                "accessories_desc": "Fast chargers, earphones, protective cases, screen protectors, cables, and power banks for your device.",
+                "accessories_empty": "No accessories added yet. Check back soon!",
+                "accessories_no_match": "No accessories in this category yet.",
+                "no_products_found": "No matching products found.",
+                "subcategory_label": "Subcategory",
+                "compatibility_label": "Compatible",
+                "edit_product_admin": "Edit Product (Admin)",
+                "sub_all": "All",
+                "sub_chargers": "Chargers",
+                "sub_earphones": "Earphones",
+                "sub_cases": "Cases & Covers",
+                "sub_screen_protectors": "Screen Protectors",
+                "sub_cables": "Cables",
+                "sub_powerbanks": "Power Banks",
+                "sub_adapters": "Adapters",
+                "sub_mounts": "Mounts",
+                "sub_smartwatch": "Watch Accessories",
+                "sub_other": "Other",
                 "badge_used": "Used",
                 "battery": "Battery",
                 "color_pink": "Pink",
@@ -2279,6 +2866,7 @@
                 "title": "34 PHONE BBA - Magasin Tech Premium",
                 "nav_services": "Services",
                 "nav_products": "Nouveautés",
+                "nav_accessories": "Accessoires",
                 "nav_contact": "Contact",
                 "nav_favorites": "Liste de Commande",
                 "favorites_title": "Ma Liste de Commande",
@@ -2289,7 +2877,7 @@
                 "remove_from_favorites": "Retirer de la Liste",
                 "call_now": "Appeler",
                 "filter_title": "Filtres",
-                "search_placeholder": "Rechercher des téléphones...",
+                "search_placeholder": "Rechercher téléphones & accessoires...",
                 "sort_by": "Trier par",
                 "sort_newest": "Plus récents",
                 "sort_price_low": "Prix: Croissant",
@@ -2301,19 +2889,45 @@
                 "storage": "Stockage",
                 "results_found": "résultats trouvés",
                 "filter_btn": "Filtrer",
-                "search_trigger": "Rechercher des téléphones, filtrer par marque, couleur...",
+                "search_trigger": "Rechercher téléphones & accessoires, filtrer par catégorie, marque...",
                 "search_label": "Recherche",
                 "color_label": "Couleur",
                 "hero_tag": "Magasin Tech Premium à BBA",
                 "stock_low": "Plus que {n} articles en stock !",
                 "out_of_stock": "Actuellement en rupture de stock",
-                "hero_title": "Le Meilleur de la <span class='gradient-text'>Tech</span> à <br> Bordj Bou Arreridj",
-                "hero_desc": "Découvrez les derniers smartphones et accessoires avec authenticité garantie et service exceptionnel.",
+                "hero_title": "Smartphones & <span class='gradient-text'>Accessoires</span> à <br> Bordj Bou Arreridj",
+                "hero_desc": "Découvrez les derniers smartphones, chargeurs rapides, écouteurs, coques et accessoires originaux avec authenticité garantie et service exceptionnel.",
                 "shop_collection": "Voir la Collection",
+                "shop_accessories": "Accessoires",
                 "visit_store": "Visiter le Magasin",
                 "google_rating": "Publique 5 Étoiles sur Google",
                 "latest_arrivals_title": "<span class='text-blue-500'>Nouveautés</span> Récentes",
-                "products_desc": "Découvrez le sommet de la technologie mobile.",
+                "products_desc": "Découvrez le sommet de la technologie mobile et des accessoires originaux.",
+                "category_label": "Catégorie",
+                "cat_all": "Tout",
+                "cat_phones": "Téléphones",
+                "cat_accessories": "Accessoires",
+                "in_stock_only": "En stock uniquement",
+                "in_stock_label": "En stock",
+                "accessories_title": "<span class='gradient-text'>Accessoires</span> Originaux",
+                "accessories_desc": "Chargeurs rapides, écouteurs, coques, protections d'écran, câbles et batteries externes pour vos appareils.",
+                "accessories_empty": "Aucun accessoire ajouté pour le moment. Revenez bientôt !",
+                "accessories_no_match": "Aucun accessoire dans cette catégorie pour le moment.",
+                "no_products_found": "Aucun produit correspondant trouvé.",
+                "subcategory_label": "Sous-catégorie",
+                "compatibility_label": "Compatible",
+                "edit_product_admin": "Modifier le produit (Admin)",
+                "sub_all": "Tout",
+                "sub_chargers": "Chargeurs",
+                "sub_earphones": "Écouteurs",
+                "sub_cases": "Coques & Étuis",
+                "sub_screen_protectors": "Protections d'écran",
+                "sub_cables": "Câbles",
+                "sub_powerbanks": "Power Banks",
+                "sub_adapters": "Adaptateurs",
+                "sub_mounts": "Supports",
+                "sub_smartwatch": "Accessoires Montres",
+                "sub_other": "Autre",
                 "badge_used": "Occasion",
                 "battery": "Batterie",
                 "color_pink": "Rose",
@@ -2384,6 +2998,7 @@
                 "title": "34 PHONE BBA - متجر التكنولوجيا المتميز",
                 "nav_services": "خدماتنا",
                 "nav_products": "أحدث المنتجات",
+                "nav_accessories": "الإكسسوارات",
                 "nav_contact": "اتصل بنا",
                 "nav_favorites": "قائمة الطلب",
                 "favorites_title": "قائمة الطلب الخاصة بي",
@@ -2394,7 +3009,7 @@
                 "remove_from_favorites": "إزالة من القائمة",
                 "call_now": "اتصل الآن",
                 "filter_title": "الفلاتر",
-                "search_placeholder": "ابحث عن الهواتف...",
+                "search_placeholder": "ابحث عن الهواتف والإكسسوارات...",
                 "sort_by": "فرز حسب",
                 "sort_newest": "الأحدث",
                 "sort_price_low": "السعر: من الأقل للأعلى",
@@ -2406,19 +3021,45 @@
                 "storage": "سعة التخزين",
                 "results_found": "نتائج موجودة",
                 "filter_btn": "تصفية",
-                "search_trigger": "ابحث عن الهواتف، صنف حسب الشركة، اللون...",
+                "search_trigger": "ابحث عن الهواتف والإكسسوارات، صنف حسب الفئة، الشركة...",
                 "search_label": "البحث",
                 "color_label": "اللون",
                 "hero_tag": "متجر تكنولوجيا متميز في البرج",
                 "stock_low": "بقيت {n} قطع فقط في المخزون!",
                 "out_of_stock": "نفذت الكمية حالياً",
-                "hero_title": "أفضل <span class='gradient-text'>تكنولوجيا</span> في <br> برج بوعريريج",
-                "hero_desc": "اكتشف أحدث الهواتف الذكية والإكسسوارات مع ضمان الأصالة وخدمة استثنائية.",
+                "hero_title": "الهواتف الذكية و<span class='gradient-text'>الإكسسوارات</span> في <br> برج بوعريريج",
+                "hero_desc": "اكتشف أحدث الهواتف الذكية والشواحن السريعة والسماعات والأغطية والإكسسوارات الأصلية مع ضمان الأصالة وخدمة استثنائية.",
                 "shop_collection": "تصفح المجموعة",
+                "shop_accessories": "الإكسسوارات",
                 "visit_store": "زيارة المتجر",
                 "google_rating": "تقييم 5 نجوم على جوجل",
                 "latest_arrivals_title": "أحدث <span class='text-blue-500'>الوصولات</span>",
-                "products_desc": "جرب قمة تكنولوجيا الهواتف المحمولة.",
+                "products_desc": "جرب قمة تكنولوجيا الهواتف المحمولة والإكسسوارات الأصلية.",
+                "category_label": "الفئة",
+                "cat_all": "الكل",
+                "cat_phones": "الهواتف",
+                "cat_accessories": "الإكسسوارات",
+                "in_stock_only": "المتوفر فقط",
+                "in_stock_label": "متوفر",
+                "accessories_title": "قسم <span class='gradient-text'>الإكسسوارات</span> الأصلية",
+                "accessories_desc": "شواحن سريعة، سماعات، محافظ وأغطية حماية، واقيات شاشة، كوابل وباوربانك متوافقة مع هاتفك.",
+                "accessories_empty": "لا توجد إكسسوارات مضافة حالياً. ترقبوا جديدنا قريباً!",
+                "accessories_no_match": "لا توجد إكسسوارات في هذه الفئة الفرعية حالياً.",
+                "no_products_found": "لا توجد منتجات مطابقة لبحثك.",
+                "subcategory_label": "الفئة الفرعية",
+                "compatibility_label": "متوافق مع",
+                "edit_product_admin": "تعديل بيانات المنتج (المسؤول)",
+                "sub_all": "الكل",
+                "sub_chargers": "شواحن",
+                "sub_earphones": "سماعات",
+                "sub_cases": "محافظ وأغطية",
+                "sub_screen_protectors": "واقيات شاشة",
+                "sub_cables": "كوابل",
+                "sub_powerbanks": "باوربانك",
+                "sub_adapters": "محولات",
+                "sub_mounts": "حوامل سيارة",
+                "sub_smartwatch": "إكسسوارات الساعات",
+                "sub_other": "أخرى",
                 "badge_used": "مستعمل",
                 "battery": "البطارية",
                 "color_pink": "وردي",
@@ -2513,6 +3154,14 @@
                 }
             });
 
+            // Update Input Placeholders
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (translations[lang][key]) {
+                    el.placeholder = translations[lang][key];
+                }
+            });
+
             // Update Lang Label
             const label = document.getElementById('current-lang-label');
             if (label) label.textContent = lang.toUpperCase();
@@ -2532,7 +3181,9 @@
         changeLanguage = function (lang) {
             currentLang = lang;
             originalChangeLanguage(lang);
+            updateQuickCategoryUI();
             applyFilters(); // Re-render items in new language
+            renderAccessoriesSection(); // Re-render accessories section in new language
         } 
     </script>
     <!-- Dynamic Articles Section -->
