@@ -18,22 +18,19 @@ const ACCESSORY_SUBCATEGORIES = {
 };
 
 const app = {
+    // Firebase instances (populated in init)
+    db: null,
+    auth: null,
+    unsubscribeProducts: null,
+    unsubscribeArticles: null,
+
     // Initial State
     state: {
-        currentUser: JSON.parse(localStorage.getItem('cms_session')) || null,
-        articles: JSON.parse(localStorage.getItem('cms_articles')) || [],
-        products: JSON.parse(localStorage.getItem('cms_products')) || [],
+        currentUser: null,
+        authReady: false,
+        articles: [],
+        products: [],
         media: JSON.parse(localStorage.getItem('cms_media')) || [],
-        users: JSON.parse(localStorage.getItem('cms_users')) || [
-            {
-                id: 1,
-                username: 'saifallah08',
-                password: '6813fc0c57c45688b77626941865261895a9829e0836511a56658097f5117f7b', // saif08/saifallah08
-                role: 'Admin'
-            },
-            { id: 2, username: 'editor_user', password: '...', role: 'Editor' },
-            { id: 3, username: 'author_user', password: '...', role: 'Author' }
-        ],
         activeView: 'dashboard',
         editingId: null,
         tempFiles: [],
@@ -64,33 +61,104 @@ const app = {
             measurementId: "G-0227S4C60W"
         };
 
-        // Initialize Firebase
+        // Initialize Firebase App, Firestore & Auth (Compat SDK)
         if (!firebase.apps.length) {
             firebase.initializeApp(firebaseConfig);
         }
         const db = firebase.firestore();
+        const auth = firebase.auth();
         app.db = db;
+        app.auth = auth;
 
-        // Force update saifallah08 in case of old localStorage data
-        const newAdmin = {
-            id: 1,
-            username: 'saifallah08',
-            password: '6813fc0c57c45688b77626941865261895a9829e0836511a56658097f5117f7b', // saif08/saifallah08
-            role: 'Admin'
-        };
-
-        if (!this.state.users.find(u => u.username === 'saifallah08')) {
-            this.state.users.push(newAdmin);
-            localStorage.setItem('cms_users', JSON.stringify(this.state.users));
+        // Verify Auth SDK loaded properly
+        if (!auth || typeof auth.onAuthStateChanged !== 'function') {
+            console.error('[Firebase Auth] firebase-auth-compat.js failed to load.');
+            this.showAuth();
+            this.handlers.showLoginError('تعذّر تحميل خدمة Firebase Authentication. تحقق من ملف admin.html واتصال الإنترنت.');
+            return;
         }
 
-        // --- REALTIME SYNC FROM CLOUD ---
-        db.collection('products').onSnapshot(snap => {
+        // Remove any legacy fake/local session keys on startup
+        this.clearLegacySessionKeys();
+
+        // --- DEEP LINK HANDLING ---
+        const handleDeepLink = () => {
+            const params = new URLSearchParams(window.location.search);
+            const productIdToEdit = params.get('editProduct');
+            if (productIdToEdit && this.auth.currentUser && !this.state.hasAutoEdited) {
+                if (this.state.products.length > 0) {
+                    this.state.hasAutoEdited = true;
+                    this.handlers.editProduct(productIdToEdit);
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                } else {
+                    setTimeout(handleDeepLink, 500);
+                }
+            }
+        };
+
+        // --- SINGLE SOURCE OF TRUTH: onAuthStateChanged ---
+        auth.onAuthStateChanged(user => {
+            app.state.authReady = true;
+
+            if (user) {
+                app.state.currentUser = user;
+                console.info('[Firebase Auth] Authenticated user:', user.email, '| UID:', user.uid);
+                app.startCloudSync();
+                app.showDashboard();
+                handleDeepLink();
+            } else {
+                app.state.currentUser = null;
+                app.stopCloudSync();
+                app.clearLegacySessionKeys();
+                app.state.products = [];
+                app.state.articles = [];
+                // Close any open editor modals so protected content never stays visible
+                const prodModal = document.getElementById('product-modal');
+                const artModal = document.getElementById('editor-modal');
+                if (prodModal) prodModal.style.display = 'none';
+                if (artModal) artModal.style.display = 'none';
+                console.info('[Firebase Auth] No active user session.');
+                app.showAuth();
+            }
+        });
+    },
+
+    clearLegacySessionKeys() {
+        try {
+            localStorage.removeItem('cms_session');
+            localStorage.removeItem('cms_users');
+            sessionStorage.removeItem('cms_session');
+            sessionStorage.removeItem('cms_users');
+        } catch (e) {
+            console.warn('Could not clear legacy session keys:', e);
+        }
+    },
+
+    requireAuth(actionLabel = 'تنفيذ هذه العملية') {
+        const user = app.auth && app.auth.currentUser;
+        if (!user) {
+            console.warn(`[Auth Guard] Blocked "${actionLabel}" — no authenticated Firebase user.`);
+            app.state.currentUser = null;
+            app.stopCloudSync();
+            app.clearLegacySessionKeys();
+            app.showAuth();
+            app.handlers.showLoginError('انتهت جلسة تسجيل الدخول أو لم يتم المصادقة. يرجى تسجيل الدخول بحساب الإدارة للمتابعة.');
+            return null;
+        }
+        return user;
+    },
+
+    startCloudSync() {
+        if (!app.db || !app.auth || !app.auth.currentUser) return;
+        // Avoid duplicating listeners if already attached
+        if (app.unsubscribeProducts || app.unsubscribeArticles) return;
+
+        app.unsubscribeProducts = app.db.collection('products').onSnapshot(snap => {
             app.state.products = snap.docs
                 .map(doc => ({ id: doc.id, ...doc.data() }))
                 .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
-            // Safe local cache mirror (does not break if base64 images exceed quota)
+            // Safe local cache mirror for backup/inspection only (never used for auth)
             try {
                 localStorage.setItem('cms_products', JSON.stringify(app.state.products));
             } catch (e) {
@@ -108,10 +176,10 @@ const app = {
                 }
             }
         }, err => {
-            console.error('Firestore products snapshot error:', err);
+            console.error('Firestore products snapshot error:', err.code, err.message);
         });
 
-        db.collection('articles').onSnapshot(snap => {
+        app.unsubscribeArticles = app.db.collection('articles').onSnapshot(snap => {
             app.state.articles = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             try {
                 localStorage.setItem('cms_articles', JSON.stringify(app.state.articles));
@@ -122,29 +190,18 @@ const app = {
                 app.router(app.state.activeView);
             }
         }, err => {
-            console.error('Firestore articles snapshot error:', err);
+            console.error('Firestore articles snapshot error:', err.code, err.message);
         });
+    },
 
-        // --- DEEP LINK HANDLING ---
-        const handleDeepLink = () => {
-            const params = new URLSearchParams(window.location.search);
-            const productIdToEdit = params.get('editProduct');
-            if (productIdToEdit && this.state.currentUser && !this.state.hasAutoEdited) {
-                if (this.state.products.length > 0) {
-                    this.state.hasAutoEdited = true;
-                    this.handlers.editProduct(productIdToEdit);
-                    window.history.replaceState({}, document.title, window.location.pathname);
-                } else {
-                    setTimeout(handleDeepLink, 500);
-                }
-            }
-        };
-        handleDeepLink();
-
-        if (this.state.currentUser) {
-            this.showDashboard();
-        } else {
-            this.showAuth();
+    stopCloudSync() {
+        if (typeof app.unsubscribeProducts === 'function') {
+            app.unsubscribeProducts();
+            app.unsubscribeProducts = null;
+        }
+        if (typeof app.unsubscribeArticles === 'function') {
+            app.unsubscribeArticles();
+            app.unsubscribeArticles = null;
         }
     },
 
@@ -152,15 +209,27 @@ const app = {
     showAuth() {
         document.getElementById('auth-section').style.display = 'flex';
         document.getElementById('dashboard-section').style.display = 'none';
+        const loading = document.getElementById('auth-loading');
+        const form = document.getElementById('login-form');
+        if (loading) loading.style.display = 'none';
+        if (form) form.style.display = 'block';
     },
 
     showDashboard() {
+        if (!app.auth || !app.auth.currentUser) {
+            app.showAuth();
+            return;
+        }
         document.getElementById('auth-section').style.display = 'none';
         document.getElementById('dashboard-section').style.display = 'flex';
         this.router('dashboard');
     },
 
     router(view, options = {}) {
+        if (!app.auth || !app.auth.currentUser) {
+            app.showAuth();
+            return;
+        }
         this.state.activeView = view;
         const container = document.getElementById('content-view');
 
@@ -210,9 +279,13 @@ const app = {
         const phones = this.state.products.filter(p => this.utils.getCategory(p) === 'phones');
         const accessories = this.state.products.filter(p => this.utils.getCategory(p) === 'accessories');
 
+        const userLabel = this.state.currentUser
+            ? (this.state.currentUser.displayName || this.state.currentUser.email || 'Admin')
+            : '';
+
         container.innerHTML = `
             <div class="header-bar fade-in">
-                <h1>مرحباً، ${this.utils.escapeHtml(this.state.currentUser.username)}</h1>
+                <h1>مرحباً، ${this.utils.escapeHtml(userLabel)}</h1>
                 <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
                     <button class="btn-primary" onclick="app.handlers.openModal()" style="width: auto; padding: 0.7rem 1.25rem;">+ مقال جديد</button>
                     <button class="btn-primary" onclick="app.handlers.openProdModal('phones')" style="width: auto; padding: 0.7rem 1.25rem;">+ هاتف جديد</button>
@@ -614,25 +687,44 @@ const app = {
     },
 
     renderUsers(container) {
+        const user = app.auth && app.auth.currentUser;
+        const lastSignIn = user && user.metadata && user.metadata.lastSignInTime
+            ? new Date(user.metadata.lastSignInTime).toLocaleString('ar-EG')
+            : '-';
+        const createdAt = user && user.metadata && user.metadata.creationTime
+            ? new Date(user.metadata.creationTime).toLocaleString('ar-EG')
+            : '-';
+
         container.innerHTML = `
             <div class="header-bar fade-in">
-                <h1>إدارة المستخدمين</h1>
+                <h1>جلسة Firebase Authentication</h1>
             </div>
             <div class="content-card fade-in">
                 <table>
                     <thead>
-                        <tr><th>اسم المستخدم</th><th>الصلاحية</th><th>الإجراء</th></tr>
+                        <tr>
+                            <th>البريد الإلكتروني</th>
+                            <th>UID</th>
+                            <th>الحالة</th>
+                            <th>آخر تسجيل دخول</th>
+                            <th>تاريخ الإنشاء</th>
+                        </tr>
                     </thead>
                     <tbody>
-                        ${this.state.users.map(u => `
+                        ${user ? `
                             <tr>
-                                <td>${this.utils.escapeHtml(u.username)}</td>
-                                <td>${this.utils.escapeHtml(u.role)}</td>
-                                <td><button class="actions-btn" style="color: grey">تغيير الصلاحية</button></td>
+                                <td>${this.utils.escapeHtml(user.email || '-')}</td>
+                                <td style="font-family: monospace; font-size: 0.78rem; color: var(--text-muted);">${this.utils.escapeHtml(user.uid)}</td>
+                                <td><span class="badge badge-published">${user.emailVerified ? 'موثّق' : 'نشط'}</span></td>
+                                <td>${this.utils.escapeHtml(lastSignIn)}</td>
+                                <td>${this.utils.escapeHtml(createdAt)}</td>
                             </tr>
-                        `).join('')}
+                        ` : '<tr><td colspan="5" style="text-align: center; color: var(--text-muted);">لا توجد جلسة نشطة</td></tr>'}
                     </tbody>
                 </table>
+                <p style="padding: 1rem; font-size: 0.82rem; color: var(--text-muted); border-top: 1px solid var(--border);">
+                    تتم إدارة حسابات المديرين وإعادة تعيين كلمات المرور مباشرةً من <strong>Firebase Console → Authentication → Users</strong>.
+                </p>
             </div>
         `;
     },
@@ -973,6 +1065,10 @@ const app = {
 
         async saveProduct() {
             this.clearProdError();
+            // Strict Firebase Auth check before any Firestore write
+            const user = app.requireAuth('حفظ المنتج');
+            if (!user) return;
+
             try {
                 const category = document.getElementById('prod-category').value === 'accessories' ? 'accessories' : 'phones';
                 const name = document.getElementById('prod-name').value.trim();
@@ -1074,6 +1170,7 @@ const app = {
                 saveBtn.textContent = 'جاري الحفظ...';
 
                 try {
+                    console.info(`[Firestore] Saving product (${category}) as ${user.email || user.uid}`);
                     if (app.state.editingId) {
                         await app.db.collection('products').doc(app.state.editingId).set(product);
                     } else {
@@ -1088,8 +1185,14 @@ const app = {
                 app.state.productFilters.category = category;
                 app.router(category === 'accessories' ? 'accessories' : 'products', { category });
             } catch (error) {
-                console.error("Error saving product:", error);
-                this.showProdError("حدث خطأ أثناء الحفظ. قد يكون حجم الصور المرفقة كبيراً جداً أو الاتصال غير متوفر.");
+                console.error("Error saving product:", error.code || '', error);
+                if (error && error.code === 'permission-denied') {
+                    this.showProdError("رفضت قواعد Firestore الحفظ (permission-denied). تأكد من تفعيل تسجيل الدخول والتحقق من قاعدة request.auth != null.");
+                } else if (error && error.code === 'unauthenticated') {
+                    this.showProdError("انتهت جلسة Firebase Auth. يرجى تسجيل الدخول من جديد ثم إعادة المحاولة.");
+                } else {
+                    this.showProdError("حدث خطأ أثناء الحفظ. قد يكون حجم الصور المرفقة كبيراً جداً أو الاتصال غير متوفر.");
+                }
             }
         },
 
@@ -1150,48 +1253,122 @@ const app = {
         },
 
         async deleteProduct(id) {
+            if (!app.requireAuth('حذف المنتج')) return;
+
             const p = app.state.products.find(item => item.id === id);
             const isAcc = p && app.utils.getCategory(p) === 'accessories';
             const label = isAcc ? 'هذا الإكسسوار' : 'هذا الهاتف';
             if (confirm(`هل أنت متأكد من حذف ${label} من القائمة؟`)) {
-                await app.db.collection('products').doc(id).delete();
-                if (document.getElementById('products-table-wrapper')) {
-                    app.updateFilteredProductsUI();
-                } else {
-                    app.router(app.state.activeView);
+                try {
+                    await app.db.collection('products').doc(id).delete();
+                    if (document.getElementById('products-table-wrapper')) {
+                        app.updateFilteredProductsUI();
+                    } else {
+                        app.router(app.state.activeView);
+                    }
+                } catch (error) {
+                    console.error('Error deleting product:', error.code || '', error);
+                    alert(error && error.code === 'permission-denied'
+                        ? 'رفضت قواعد Firestore الحذف (permission-denied). تأكد من تسجيل الدخول بحساب الإدارة.'
+                        : 'حدث خطأ أثناء حذف المنتج.');
                 }
             }
         },
 
-        async login() {
-            const user = document.getElementById('username').value.trim();
-            const pass = document.getElementById('password').value.trim();
+        showLoginError(msg) {
             const errorEl = document.getElementById('login-error');
+            if (!errorEl) return;
+            errorEl.textContent = msg;
+            errorEl.style.display = 'block';
+        },
 
-            const hash = await app.utils.hashPassword(pass);
-            let found = app.state.users.find(u => u.username === user && u.password === hash);
+        clearLoginError() {
+            const errorEl = document.getElementById('login-error');
+            if (!errorEl) return;
+            errorEl.textContent = '';
+            errorEl.style.display = 'none';
+        },
 
-            if (!found && user === 'saifallah08' && pass === 'saif08/saifallah08') {
-                found = { id: 1, username: 'saifallah08', role: 'Admin' };
-                const newUser = { ...found, password: hash };
-                app.state.users = [newUser];
-                localStorage.setItem('cms_users', JSON.stringify(app.state.users));
+        getAuthErrorMessage(error) {
+            const code = error && error.code ? error.code : '';
+            const messages = {
+                'auth/invalid-credential': 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+                'auth/wrong-password': 'كلمة المرور غير صحيحة.',
+                'auth/user-not-found': 'لا يوجد حساب مسجّل بهذا البريد الإلكتروني.',
+                'auth/invalid-email': 'صيغة البريد الإلكتروني غير صحيحة.',
+                'auth/missing-password': 'الرجاء إدخال كلمة المرور.',
+                'auth/user-disabled': 'تم تعطيل هذا الحساب من إعدادات Firebase Authentication.',
+                'auth/too-many-requests': 'تم حظر المحاولات مؤقتاً بسبب كثرة المحاولات الفاشلة. يرجى المحاولة لاحقاً.',
+                'auth/network-request-failed': 'تعذّر الاتصال بخدمة Firebase. تحقق من اتصال الإنترنت وأعد المحاولة.',
+                'auth/operation-not-allowed': 'تسجيل الدخول عبر البريد الإلكتروني وكلمة المرور غير مفعّل في Firebase Console.'
+            };
+            if (messages[code]) return messages[code];
+            return `فشل تسجيل الدخول${code ? ' (' + code + ')' : ''}. يرجى المحاولة مرة أخرى.`;
+        },
+
+        async login(event) {
+            if (event && typeof event.preventDefault === 'function') {
+                event.preventDefault();
+            }
+            this.clearLoginError();
+
+            const emailEl = document.getElementById('login-email');
+            const passEl = document.getElementById('password');
+            const loginBtn = document.getElementById('login-btn');
+            const email = (emailEl ? emailEl.value : '').trim();
+            const pass = passEl ? passEl.value : '';
+
+            if (!email || !pass) {
+                this.showLoginError('الرجاء إدخال البريد الإلكتروني وكلمة المرور.');
+                return;
             }
 
-            if (found) {
-                app.state.currentUser = found;
-                localStorage.setItem('cms_session', JSON.stringify(found));
-                app.showDashboard();
-                errorEl.style.display = 'none';
-            } else {
-                errorEl.style.display = 'block';
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                this.showLoginError('صيغة البريد الإلكتروني غير صحيحة.');
+                return;
+            }
+
+            if (!app.auth) {
+                this.showLoginError('خدمة Firebase Authentication غير مهيّأة.');
+                return;
+            }
+
+            if (loginBtn) {
+                loginBtn.disabled = true;
+                loginBtn.textContent = 'جاري تسجيل الدخول...';
+            }
+
+            try {
+                // Real Firebase Email/Password sign-in; onAuthStateChanged opens the dashboard
+                const cred = await app.auth.signInWithEmailAndPassword(email, pass);
+                console.info('[Firebase Auth] Sign-in succeeded:', cred.user.email, '| UID:', cred.user.uid);
+                if (passEl) passEl.value = '';
+            } catch (error) {
+                console.error('[Firebase Auth] Sign-in error:', error.code || '', error.message || error);
+                this.showLoginError(this.getAuthErrorMessage(error));
+            } finally {
+                if (loginBtn) {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'دخول';
+                }
             }
         },
 
-        logout() {
-            app.state.currentUser = null;
-            localStorage.removeItem('cms_session');
-            app.showAuth();
+        async logout() {
+            try {
+                if (app.auth) {
+                    await app.auth.signOut();
+                }
+                console.info('[Firebase Auth] Signed out successfully.');
+            } catch (error) {
+                console.error('[Firebase Auth] Sign-out error:', error.code || '', error);
+                alert('حدث خطأ أثناء تسجيل الخروج.');
+            } finally {
+                app.state.currentUser = null;
+                app.stopCloudSync();
+                app.clearLegacySessionKeys();
+                app.showAuth();
+            }
         },
 
         openModal() {
@@ -1244,6 +1421,7 @@ const app = {
         },
 
         async saveArticle() {
+            if (!app.requireAuth('حفظ المقال')) return;
             try {
                 const title = document.getElementById('art-title').value;
                 const category = document.getElementById('art-category').value;
@@ -1270,8 +1448,10 @@ const app = {
                 this.closeModal();
                 app.router(app.state.activeView);
             } catch (error) {
-                console.error("Error saving article:", error);
-                alert("حدث خطأ أثناء حفظ المقال. قد يكون حجم الصور المرفقة كبيراً جداً.");
+                console.error("Error saving article:", error.code || '', error);
+                alert(error && error.code === 'permission-denied'
+                    ? 'رفضت قواعد Firestore حفظ المقال (permission-denied). تأكد من تسجيل الدخول بحساب الإدارة.'
+                    : "حدث خطأ أثناء حفظ المقال. قد يكون حجم الصور المرفقة كبيراً جداً.");
             }
         },
 
@@ -1293,13 +1473,16 @@ const app = {
         },
 
         async deleteArticle(id) {
+            if (!app.requireAuth('حذف المقال')) return;
             if (confirm('هل أنت متأكد من حذف هذا المقال؟')) {
                 try {
                     await app.db.collection('articles').doc(id).delete();
                     app.router(app.state.activeView);
                 } catch (error) {
-                    console.error("Error deleting article:", error);
-                    alert("حدث خطأ أثناء حذف المقال.");
+                    console.error("Error deleting article:", error.code || '', error);
+                    alert(error && error.code === 'permission-denied'
+                        ? 'رفضت قواعد Firestore حذف المقال (permission-denied). تأكد من تسجيل الدخول بحساب الإدارة.'
+                        : "حدث خطأ أثناء حذف المقال.");
                 }
             }
         },
@@ -1463,14 +1646,6 @@ const app = {
 
         escapeAttr(str) {
             return this.escapeHtml(str);
-        },
-
-        async hashPassword(password) {
-            const msgUint8 = new TextEncoder().encode(password);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-            return hashHex;
         },
 
         async compressImage(file, maxSizeMB = 5, quality = 0.8, maxWidth = 2048) {

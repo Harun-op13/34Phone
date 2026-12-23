@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="admin-style.css">
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <style>
         body {
@@ -32,19 +33,24 @@
                     <h1>لوحة التحكم</h1>
                     <p style="color: var(--text-muted)">سجل دخولك لإدارة المحتوى</p>
                 </div>
-                <div id="login-error"
-                    style="color: var(--danger); text-align: center; margin-bottom: 1rem; display: none; font-size: 0.85rem;">
-                    بيانات الدخول غير صحيحة!
+                <div id="auth-loading"
+                    style="text-align: center; color: var(--text-muted); padding: 1.5rem 0; font-size: 0.9rem;">
+                    جاري التحقق من جلسة Firebase...
                 </div>
-                <div class="input-group">
-                    <label>اسم المستخدم</label>
-                    <input type="text" id="username" placeholder="admin">
-                </div>
-                <div class="input-group">
-                    <label>كلمة المرور</label>
-                    <input type="password" id="password" placeholder="••••••••">
-                </div>
-                <button class="btn-primary" onclick="app.handlers.login()">دخول</button>
+                <form id="login-form" onsubmit="app.handlers.login(event)" style="display: none;" novalidate>
+                    <div id="login-error" class="inline-error" style="text-align: center;"></div>
+                    <div class="input-group">
+                        <label for="login-email">البريد الإلكتروني</label>
+                        <input type="email" id="login-email" autocomplete="username"
+                            placeholder="bboyingharon@gmail.com" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="password">كلمة المرور</label>
+                        <input type="password" id="password" autocomplete="current-password"
+                            placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" id="login-btn" class="btn-primary">دخول</button>
+                </form>
             </div>
         </section>
 
